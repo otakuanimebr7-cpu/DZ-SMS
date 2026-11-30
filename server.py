@@ -3,7 +3,9 @@ import os
 import logging
 import requests
 
+from decimal import Decimal, InvalidOperation, ROUND_HALF_UP
 from urllib.parse import quote
+
 from fastapi import FastAPI, HTTPException, Query
 from fastapi.middleware.cors import CORSMiddleware
 
@@ -11,13 +13,18 @@ APP_NAME = "DZ SMS"
 API_BASE = "https://5sim.net/v1"
 API_KEY = os.getenv("SIM5_API_KEY")
 
+# Configurações comerciais
+USD_BRL_RATE = os.getenv("USD_BRL_RATE")
+WHATSAPP_PRICE_BRL = Decimal("6.00")
+PROFIT_MARGIN_BRL = Decimal("2.00")
+
 logging.basicConfig(level=logging.INFO)
 logger = logging.getLogger("dz-sms")
 
 app = FastAPI(
     title="DZ SMS API",
     description="Plataforma de revenda DZ SMS - integração 5SIM",
-    version="3.0.0"
+    version="4.0.0"
 )
 
 app.add_middleware(
@@ -34,16 +41,13 @@ app.add_middleware(
 # =====================================
 
 def sim5_get(endpoint, params=None, autenticado=False):
-
-    headers = {
-        "Accept": "application/json"
-    }
+    headers = {"Accept": "application/json"}
 
     if autenticado:
         if not API_KEY:
             raise HTTPException(
                 status_code=503,
-                detail="Chave da 5SIM não configurada no servidor."
+                detail="Chave da 5SIM não configurada."
             )
 
         headers["Authorization"] = f"Bearer {API_KEY}"
@@ -70,7 +74,7 @@ def sim5_get(endpoint, params=None, autenticado=False):
 
         raise HTTPException(
             status_code=502,
-            detail=f"A 5SIM retornou um erro HTTP {status_code}."
+            detail=f"A 5SIM retornou erro HTTP {status_code}."
         )
 
     except requests.RequestException:
@@ -89,6 +93,95 @@ def sim5_get(endpoint, params=None, autenticado=False):
 
 
 # =====================================
+# CONFIGURAÇÃO DE PREÇOS
+# =====================================
+
+def obter_cotacao():
+    if not USD_BRL_RATE:
+        raise HTTPException(
+            status_code=503,
+            detail="Configure USD_BRL_RATE no Render."
+        )
+
+    try:
+        cotacao = Decimal(USD_BRL_RATE.replace(",", "."))
+
+        if cotacao <= 0:
+            raise ValueError()
+
+        return cotacao
+
+    except (InvalidOperation, ValueError):
+        raise HTTPException(
+            status_code=503,
+            detail="A cotação USD_BRL_RATE está inválida."
+        )
+
+
+def calcular_preco(custo, caminho, cotacao):
+    try:
+        custo_decimal = Decimal(str(custo))
+
+        if custo_decimal < 0:
+            return None
+
+        nome_caminho = " ".join(
+            str(item).lower() for item in caminho
+        )
+
+        if "whatsapp" in nome_caminho:
+            preco = WHATSAPP_PRICE_BRL
+        else:
+            preco = (
+                custo_decimal * cotacao
+                + PROFIT_MARGIN_BRL
+            )
+
+        return float(
+            preco.quantize(
+                Decimal("0.01"),
+                rounding=ROUND_HALF_UP
+            )
+        )
+
+    except (InvalidOperation, ValueError, TypeError):
+        return None
+
+
+def adicionar_precos(dados, cotacao, caminho=()):
+    if isinstance(dados, dict):
+        resultado = {}
+
+        for chave, valor in dados.items():
+            resultado[chave] = adicionar_precos(
+                valor,
+                cotacao,
+                caminho + (chave,)
+            )
+
+        if "cost" in dados:
+            preco = calcular_preco(
+                dados["cost"],
+                caminho,
+                cotacao
+            )
+
+            if preco is not None:
+                resultado["sale_price_brl"] = preco
+                resultado["currency"] = "BRL"
+
+        return resultado
+
+    if isinstance(dados, list):
+        return [
+            adicionar_precos(item, cotacao, caminho)
+            for item in dados
+        ]
+
+    return dados
+
+
+# =====================================
 # INÍCIO E STATUS
 # =====================================
 
@@ -98,7 +191,7 @@ def inicio():
         "plataforma": APP_NAME,
         "fornecedor": "5SIM",
         "status": "online",
-        "versao": "3.0.0"
+        "versao": "4.0.0"
     }
 
 
@@ -109,6 +202,23 @@ def status():
         "fornecedor": "5SIM",
         "status": "online",
         "integracao_configurada": bool(API_KEY)
+    }
+
+
+# =====================================
+# CONFIGURAÇÃO COMERCIAL
+# =====================================
+
+@app.get("/api/config/precos")
+def configuracao_precos():
+    cotacao = obter_cotacao()
+
+    return {
+        "moeda": "BRL",
+        "moeda_fornecedor": "USD",
+        "cotacao_usd_brl": float(cotacao),
+        "whatsapp_brl": float(WHATSAPP_PRICE_BRL),
+        "margem_outros_servicos_brl": float(PROFIT_MARGIN_BRL)
     }
 
 
@@ -154,7 +264,7 @@ def catalogo(
 
 
 # =====================================
-# CONSULTAR PREÇOS E OFERTAS
+# OFERTAS ORIGINAIS
 # =====================================
 
 @app.get("/api/ofertas")
@@ -177,14 +287,38 @@ def ofertas(
 
 
 # =====================================
+# OFERTAS COM PREÇOS DE VENDA
+# =====================================
+
+@app.get("/api/ofertas-venda")
+def ofertas_venda(
+    pais: str = None,
+    produto: str = None
+):
+    params = {}
+
+    if pais:
+        params["country"] = pais
+
+    if produto:
+        params["product"] = produto
+
+    cotacao = obter_cotacao()
+
+    dados = sim5_get(
+        "/guest/prices",
+        params=params
+    )
+
+    return adicionar_precos(dados, cotacao)
+
+
+# =====================================
 # PRODUTOS POR PAÍS E OPERADORA
 # =====================================
 
 @app.get("/api/produtos/{pais}/{operador}")
-def produtos(
-    pais: str,
-    operador: str
-):
+def produtos(pais: str, operador: str):
     pais_url = quote(pais, safe="")
     operador_url = quote(operador, safe="")
 
@@ -204,7 +338,6 @@ def conta_status():
         autenticado=True
     )
 
-    # Não retorna dados pessoais desnecessários.
     return {
         "conectado": True,
         "fornecedor": "5SIM",
@@ -213,12 +346,11 @@ def conta_status():
 
 
 # =====================================
-# CONSULTAR ATIVAÇÕES DA CONTA
+# CONSULTAR ATIVAÇÕES
 # =====================================
 
 @app.get("/api/ativacoes/{activation_id}")
 def consultar_ativacao(activation_id: str):
-
     if not activation_id.isdigit():
         raise HTTPException(
             status_code=400,
