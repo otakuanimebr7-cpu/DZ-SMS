@@ -3,20 +3,21 @@ import os
 import logging
 import requests
 
+from urllib.parse import quote
 from fastapi import FastAPI, HTTPException, Query
 from fastapi.middleware.cors import CORSMiddleware
 
 APP_NAME = "DZ SMS"
-API_BASE = "https://hero-sms.com/api/v1"
-API_KEY = os.getenv("HEROSMS_API_KEY")
+API_BASE = "https://5sim.net/v1"
+API_KEY = os.getenv("SIM5_API_KEY")
 
 logging.basicConfig(level=logging.INFO)
 logger = logging.getLogger("dz-sms")
 
 app = FastAPI(
     title="DZ SMS API",
-    description="Plataforma de revenda DZ SMS",
-    version="2.0.0"
+    description="Plataforma de revenda DZ SMS - integração 5SIM",
+    version="3.0.0"
 )
 
 app.add_middleware(
@@ -29,20 +30,23 @@ app.add_middleware(
 
 
 # =====================================
-# CONEXÃO COM HERO SMS
+# CONEXÃO COM 5SIM
 # =====================================
 
-def hero_get(endpoint, params=None):
-    if not API_KEY:
-        raise HTTPException(
-            status_code=503,
-            detail="Chave Hero SMS não configurada."
-        )
+def sim5_get(endpoint, params=None, autenticado=False):
 
     headers = {
-        "Authorization": f"ApiKey {API_KEY}",
         "Accept": "application/json"
     }
+
+    if autenticado:
+        if not API_KEY:
+            raise HTTPException(
+                status_code=503,
+                detail="Chave da 5SIM não configurada no servidor."
+            )
+
+        headers["Authorization"] = f"Bearer {API_KEY}"
 
     try:
         response = requests.get(
@@ -55,17 +59,32 @@ def hero_get(endpoint, params=None):
         response.raise_for_status()
         return response.json()
 
-    except requests.RequestException:
-        logger.exception("Erro na consulta Hero SMS: %s", endpoint)
+    except requests.HTTPError as erro:
+        status_code = erro.response.status_code
+
+        logger.error(
+            "Erro HTTP na 5SIM: %s - %s",
+            endpoint,
+            status_code
+        )
+
         raise HTTPException(
             status_code=502,
-            detail="Erro ao consultar a Hero SMS."
+            detail=f"A 5SIM retornou um erro HTTP {status_code}."
+        )
+
+    except requests.RequestException:
+        logger.exception("Erro de conexão com a 5SIM.")
+
+        raise HTTPException(
+            status_code=502,
+            detail="Não foi possível conectar à 5SIM."
         )
 
     except ValueError:
         raise HTTPException(
             status_code=502,
-            detail="Resposta inválida da Hero SMS."
+            detail="A 5SIM retornou uma resposta inválida."
         )
 
 
@@ -77,8 +96,9 @@ def hero_get(endpoint, params=None):
 def inicio():
     return {
         "plataforma": APP_NAME,
+        "fornecedor": "5SIM",
         "status": "online",
-        "versao": "2.0.0"
+        "versao": "3.0.0"
     }
 
 
@@ -86,9 +106,19 @@ def inicio():
 def status():
     return {
         "plataforma": APP_NAME,
+        "fornecedor": "5SIM",
         "status": "online",
         "integracao_configurada": bool(API_KEY)
     }
+
+
+# =====================================
+# LISTA DE PAÍSES
+# =====================================
+
+@app.get("/api/paises")
+def paises():
+    return sim5_get("/guest/countries")
 
 
 # =====================================
@@ -96,162 +126,106 @@ def status():
 # =====================================
 
 @app.get("/api/catalogo")
-def catalogo():
-    if not API_KEY:
-        raise HTTPException(
-            status_code=503,
-            detail="Configure a chave da Hero SMS."
-        )
+def catalogo(
+    pais: str = None,
+    produto: str = None
+):
+    params = {}
 
-    catalogo = {
+    if pais:
+        params["country"] = pais
+
+    if produto:
+        params["product"] = produto
+
+    dados_paises = paises()
+
+    dados_precos = sim5_get(
+        "/guest/prices",
+        params=params
+    )
+
+    return {
         "plataforma": APP_NAME,
-        "categorias": {},
-        "erros": []
+        "fornecedor": "5SIM",
+        "paises": dados_paises,
+        "ofertas": dados_precos
     }
-
-    # Ofertas de ativações por SMS, ligação e voz
-    for tipo in ["sms", "call", "voice"]:
-        try:
-            dados = hero_get(
-                f"/activations/offers/{tipo}"
-            )
-
-            catalogo["categorias"][tipo] = {
-                "disponivel": True,
-                "dados": dados
-            }
-
-        except HTTPException:
-            catalogo["categorias"][tipo] = {
-                "disponivel": False,
-                "dados": None
-            }
-
-            catalogo["erros"].append(
-                f"Não foi possível consultar ofertas de {tipo}."
-            )
-
-    # Ofertas de e-mail
-    try:
-        dados_email = hero_get("/emails/offers")
-
-        catalogo["categorias"]["emails"] = {
-            "disponivel": True,
-            "dados": dados_email
-        }
-
-    except HTTPException:
-        catalogo["categorias"]["emails"] = {
-            "disponivel": False,
-            "dados": None
-        }
-
-        catalogo["erros"].append(
-            "Não foi possível consultar ofertas de e-mail."
-        )
-
-    return catalogo
 
 
 # =====================================
-# CONSULTAR OFERTAS DE ATIVAÇÃO
+# CONSULTAR PREÇOS E OFERTAS
 # =====================================
 
 @app.get("/api/ofertas")
 def ofertas(
-    tipo: str = Query(
-        default="sms",
-        pattern="^(sms|call|voice)$"
-    ),
-    servico: str = None,
     pais: str = None,
-    operador: str = None
+    produto: str = None
 ):
     params = {}
 
-    if servico:
-        params["services"] = servico
-
     if pais:
-        params["countries"] = pais
+        params["country"] = pais
 
-    if operador:
-        params["operators"] = operador
+    if produto:
+        params["product"] = produto
 
-    return hero_get(
-        f"/activations/offers/{tipo}",
+    return sim5_get(
+        "/guest/prices",
         params=params
     )
 
 
 # =====================================
-# DOMÍNIOS DE E-MAIL
+# PRODUTOS POR PAÍS E OPERADORA
 # =====================================
 
-@app.get("/api/emails/dominios")
-def dominios_email():
-    return hero_get("/emails/domains")
-
-
-# =====================================
-# ATIVAÇÕES ATIVAS
-# =====================================
-
-@app.get("/api/ativacoes")
-def ativacoes():
-    return hero_get("/activations")
-
-
-# =====================================
-# HISTÓRICO DE ATIVAÇÕES
-# =====================================
-
-@app.get("/api/historico")
-def historico(
-    inicio: str,
-    fim: str
+@app.get("/api/produtos/{pais}/{operador}")
+def produtos(
+    pais: str,
+    operador: str
 ):
-    return hero_get(
-        "/activations/history",
-        params={
-            "from": inicio,
-            "to": fim
-        }
+    pais_url = quote(pais, safe="")
+    operador_url = quote(operador, safe="")
+
+    return sim5_get(
+        f"/guest/products/{pais_url}/{operador_url}"
     )
 
 
 # =====================================
-# ÚLTIMO SMS RECEBIDO
+# PERFIL DA CONTA 5SIM
 # =====================================
 
-@app.get("/api/ativacoes/{activation_id}/sms")
-def consultar_sms(activation_id: str):
+@app.get("/api/conta/status")
+def conta_status():
+    dados = sim5_get(
+        "/user/profile",
+        autenticado=True
+    )
+
+    # Não retorna dados pessoais desnecessários.
+    return {
+        "conectado": True,
+        "fornecedor": "5SIM",
+        "perfil": dados
+    }
+
+
+# =====================================
+# CONSULTAR ATIVAÇÕES DA CONTA
+# =====================================
+
+@app.get("/api/ativacoes/{activation_id}")
+def consultar_ativacao(activation_id: str):
+
     if not activation_id.isdigit():
         raise HTTPException(
             status_code=400,
             detail="Identificador inválido."
         )
 
-    return hero_get(
-        f"/activations/{activation_id}/otp/last"
-    )
-
-
-# =====================================
-# ESTATÍSTICAS
-# =====================================
-
-@app.get("/api/estatisticas")
-def estatisticas():
-    return hero_get("/activations/stats")
-
-
-# =====================================
-# OFERTAS DE DURAÇÃO PERSONALIZADA
-# =====================================
-
-@app.get("/api/duracoes")
-def duracoes():
-    return hero_get(
-        "/classifiers/activations/custom-durations"
+    return sim5_get(
+        f"/user/check/{activation_id}",
+        autenticado=True
     )
