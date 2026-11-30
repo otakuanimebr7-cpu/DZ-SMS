@@ -1,0 +1,477 @@
+
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#020805">
+<title>DZ SMS | Números Virtuais</title>
+
+<style>
+:root {
+  --bg:#020805;
+  --panel:#07130d;
+  --green:#00ff55;
+  --green2:#00c943;
+  --text:#f4fff7;
+  --muted:#9aafa1;
+  --border:rgba(0,255,85,.25);
+}
+
+* {box-sizing:border-box;margin:0;padding:0}
+
+html {scroll-behavior:smooth}
+
+body {
+  background:
+    radial-gradient(ellipse at 80% 10%,rgba(0,255,85,.12),transparent 35%),
+    radial-gradient(ellipse at 10% 55%,rgba(0,180,255,.07),transparent 35%),
+    var(--bg);
+  color:var(--text);
+  font-family:Arial,Helvetica,sans-serif;
+  min-height:100vh;
+}
+
+button,a {font:inherit}
+a {color:inherit;text-decoration:none}
+
+header {
+  position:sticky;
+  top:0;
+  z-index:10;
+  background:rgba(2,8,5,.92);
+  backdrop-filter:blur(16px);
+  border-bottom:1px solid var(--border);
+}
+
+.nav {
+  max-width:1250px;
+  margin:auto;
+  padding:17px 22px;
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:15px;
+}
+
+.logo {
+  font-size:27px;
+  font-weight:900;
+  font-style:italic;
+  letter-spacing:-1px;
+}
+
+.logo span {color:var(--green)}
+
+nav {
+  display:flex;
+  gap:25px;
+  color:#d8e9dd;
+  font-size:14px;
+}
+
+nav a:hover {color:var(--green)}
+
+.nav-btn,.main-btn {
+  border:1px solid var(--green);
+  border-radius:30px;
+  padding:11px 19px;
+  background:var(--green);
+  color:#001b08;
+  font-weight:800;
+  cursor:pointer;
+  box-shadow:0 0 20px rgba(0,255,85,.2);
+}
+
+.hero {
+  max-width:1250px;
+  margin:auto;
+  padding:85px 22px 70px;
+  display:grid;
+  grid-template-columns:1.2fr .8fr;
+  align-items:center;
+  gap:45px;
+}
+
+.tag {
+  display:inline-block;
+  color:var(--green);
+  border:1px solid var(--border);
+  background:rgba(0,255,85,.07);
+  border-radius:30px;
+  padding:9px 15px;
+  font-size:13px;
+  margin-bottom:25px;
+}
+
+h1 {
+  font-size:clamp(48px,8vw,86px);
+  line-height:.98;
+  letter-spacing:-4px;
+  margin-bottom:22px;
+}
+
+h1 span {color:var(--green)}
+
+.hero p {
+  color:var(--muted);
+  font-size:18px;
+  line-height:1.7;
+  max-width:580px;
+}
+
+.hero-actions {
+  display:flex;
+  gap:13px;
+  flex-wrap:wrap;
+  margin-top:30px;
+}
+
+.secondary-btn {
+  background:transparent;
+  color:white;
+  border:1px solid #52675a;
+  border-radius:30px;
+  padding:12px 21px;
+  cursor:pointer;
+}
+
+.secondary-btn:hover {border-color:var(--green);color:var(--green)}
+
+.visual {
+  min-height:340px;
+  border:1px solid var(--border);
+  border-radius:30px;
+  background:
+    radial-gradient(circle at center,rgba(0,255,85,.19),transparent 55%),
+    linear-gradient(145deg,#0b2012,#030805);
+  box-shadow:0 0 55px rgba(0,255,85,.09);
+  display:flex;
+  flex-direction:column;
+  justify-content:center;
+  align-items:center;
+  position:relative;
+  overflow:hidden;
+}
+
+.visual:before,.visual:after {
+  content:"";
+  position:absolute;
+  width:260px;
+  height:260px;
+  border:1px solid rgba(0,255,85,.3);
+  border-radius:50%;
+  box-shadow:0 0 30px rgba(0,255,85,.1);
+}
+
+.visual:after {width:310px;height:310px}
+
+.phone {
+  position:relative;
+  z-index:1;
+  width:175px;
+  height:265px;
+  border:3px solid #54ff8a;
+  border-radius:28px;
+  background:linear-gradient(145deg,#11281a,#020805);
+  box-shadow:0 0 35px rgba(0,255,85,.3);
+  display:flex;
+  flex-direction:column;
+  justify-content:center;
+  align-items:center;
+  gap:18px;
+}
+
+.phone-icon {font-size:65px}
+.phone strong {font-size:18px;color:var(--green)}
+.phone small {color:var(--muted)}
+
+.section {
+  max-width:1250px;
+  margin:auto;
+  padding:45px 22px;
+}
+
+.section-heading {margin-bottom:25px}
+
+.section-heading h2 {
+  font-size:32px;
+  margin-bottom:9px;
+}
+
+.section-heading h2 span {color:var(--green)}
+.section-heading p {color:var(--muted)}
+
+.services {
+  display:grid;
+  grid-template-columns:repeat(4,1fr);
+  gap:17px;
+}
+
+.service {
+  background:linear-gradient(145deg,#0b1b10,#050c08);
+  border:1px solid var(--border);
+  border-radius:19px;
+  padding:25px 17px;
+  text-align:center;
+  transition:.25s;
+}
+
+.service:hover {
+  transform:translateY(-6px);
+  border-color:var(--green);
+  box-shadow:0 0 25px rgba(0,255,85,.12);
+}
+
+.service-icon {font-size:38px;margin-bottom:14px}
+.service h3 {font-size:18px;margin-bottom:9px}
+.service p {color:var(--muted);font-size:13px;line-height:1.5;min-height:40px}
+
+.price {
+  color:var(--green);
+  font-size:24px;
+  font-weight:900;
+  margin:17px 0;
+}
+
+.service button {
+  width:100%;
+  padding:12px;
+  background:var(--green);
+  color:#001b08;
+  border:0;
+  border-radius:10px;
+  font-weight:900;
+  cursor:pointer;
+}
+
+.service button:hover {background:#70ff9d}
+
+.notice {
+  max-width:1250px;
+  margin:25px auto;
+  padding:0 22px;
+}
+
+.notice-inner {
+  border:1px solid var(--border);
+  background:rgba(0,255,85,.045);
+  padding:22px;
+  border-radius:16px;
+  color:var(--muted);
+  line-height:1.6;
+}
+
+.notice-inner strong {color:var(--green)}
+
+.benefits {
+  display:grid;
+  grid-template-columns:repeat(3,1fr);
+  gap:17px;
+}
+
+.benefit {
+  padding:24px;
+  border:1px solid var(--border);
+  border-radius:17px;
+  background:var(--panel);
+}
+
+.benefit .symbol {font-size:28px;margin-bottom:12px}
+.benefit h3 {margin-bottom:9px}
+.benefit p {font-size:14px;color:var(--muted);line-height:1.6}
+
+footer {
+  margin-top:50px;
+  border-top:1px solid var(--border);
+  padding:30px 20px;
+  text-align:center;
+  color:var(--muted);
+  font-size:13px;
+}
+
+footer strong {color:var(--green)}
+
+@media(max-width:850px) {
+  nav {display:none}
+  .hero {grid-template-columns:1fr;padding-top:55px}
+  .visual {min-height:310px}
+  .services {grid-template-columns:repeat(2,1fr)}
+  .benefits {grid-template-columns:1fr}
+}
+
+@media(max-width:420px) {
+  .nav {padding:15px}
+  .logo {font-size:23px}
+  .nav-btn {padding:9px 12px;font-size:12px}
+  .hero {padding:55px 17px}
+  .section {padding:35px 17px}
+  .services {gap:10px}
+  .service {padding:18px 10px}
+  .service h3 {font-size:16px}
+  .price {font-size:21px}
+}
+</style>
+</head>
+
+<body>
+
+<header>
+  <div class="nav">
+    <a class="logo" href="#">DZ <span>SMS</span></a>
+
+    <nav>
+      <a href="#">Início</a>
+      <a href="#servicos">Serviços</a>
+      <a href="#vantagens">Vantagens</a>
+      <a href="#sobre">Sobre</a>
+    </nav>
+
+    <button class="nav-btn" onclick="irServicos()">Começar</button>
+  </div>
+</header>
+
+<main>
+  <section class="hero">
+    <div>
+      <div class="tag">⚡ PLATAFORMA DE NÚMEROS VIRTUAIS</div>
+
+      <h1>DZ <span>SMS</span></h1>
+
+      <p>
+        Uma nova experiência em números virtuais.
+        Encontre serviços, consulte disponibilidade e
+        acompanhe suas ativações em uma plataforma moderna.
+      </p>
+
+      <div class="hero-actions">
+        <button class="main-btn" onclick="irServicos()">
+          Explorar serviços →
+        </button>
+
+        <button class="secondary-btn" onclick="document.getElementById('sobre').scrollIntoView()">
+          Conhecer plataforma
+        </button>
+      </div>
+    </div>
+
+    <div class="visual">
+      <div class="phone">
+        <div class="phone-icon">📱</div>
+        <strong>DZ CONNECT</strong>
+        <small>Seu painel de ativações</small>
+        <span style="color:#00ff55;font-size:30px">✦</span>
+      </div>
+    </div>
+  </section>
+
+  <section class="section" id="servicos">
+    <div class="section-heading">
+      <h2>Nossos <span>Serviços</span></h2>
+      <p>Escolha o serviço que deseja consultar.</p>
+    </div>
+
+    <div class="services">
+      <article class="service">
+        <div class="service-icon">🟢</div>
+        <h3>WhatsApp</h3>
+        <p>Consulte a disponibilidade de números.</p>
+        <div class="price">R$ 6,00</div>
+        <button onclick="consultar('WhatsApp')">Consultar</button>
+      </article>
+
+      <article class="service">
+        <div class="service-icon">✈️</div>
+        <h3>Telegram</h3>
+        <p>Consulte os números disponíveis.</p>
+        <div class="price">Consultar</div>
+        <button onclick="consultar('Telegram')">Consultar</button>
+      </article>
+
+      <article class="service">
+        <div class="service-icon">📸</div>
+        <h3>Instagram</h3>
+        <p>Consulte os números disponíveis.</p>
+        <div class="price">Consultar</div>
+        <button onclick="consultar('Instagram')">Consultar</button>
+      </article>
+
+      <article class="service">
+        <div class="service-icon">🎵</div>
+        <h3>TikTok</h3>
+        <p>Consulte os números disponíveis.</p>
+        <div class="price">Consultar</div>
+        <button onclick="consultar('TikTok')">Consultar</button>
+      </article>
+    </div>
+  </section>
+
+  <div class="notice">
+    <div class="notice-inner">
+      <strong>Importante:</strong> os serviços e preços exibidos
+      ainda dependem da integração com a Hero SMS.
+      A compra e a cobrança ainda não estão ativadas.
+    </div>
+  </div>
+
+  <section class="section" id="vantagens">
+    <div class="section-heading">
+      <h2>Por que escolher o <span>DZ SMS?</span></h2>
+      <p>Uma plataforma pensada para facilitar sua experiência.</p>
+    </div>
+
+    <div class="benefits">
+      <div class="benefit">
+        <div class="symbol">⚡</div>
+        <h3>Experiência rápida</h3>
+        <p>Interface simples e moderna para acompanhar suas solicitações.</p>
+      </div>
+
+      <div class="benefit">
+        <div class="symbol">🛡️</div>
+        <h3>Privacidade</h3>
+        <p>Projetada para proteger os dados e as informações dos clientes.</p>
+      </div>
+
+      <div class="benefit">
+        <div class="symbol">🌐</div>
+        <h3>Vários serviços</h3>
+        <p>Catálogo preparado para consultar os serviços disponíveis.</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="section" id="sobre">
+    <div class="section-heading">
+      <h2>Sobre o <span>DZ SMS</span></h2>
+      <p>
+        Estamos construindo uma plataforma de números virtuais
+        com catálogo, carteira, pedidos e acompanhamento de SMS.
+      </p>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <div class="logo">DZ <span>SMS</span></div>
+  <p style="margin-top:12px">Tecnologia e conectividade.</p>
+  <p style="margin-top:15px">© 2026 DZ SMS. Todos os direitos reservados.</p>
+</footer>
+
+<script>
+function irServicos() {
+  document.getElementById("servicos").scrollIntoView({
+    behavior:"smooth"
+  });
+}
+
+function consultar(servico) {
+  alert(
+    "Você selecionou " + servico +
+    ". A consulta de disponibilidade será ativada quando conectarmos a API Hero SMS."
+  );
+}
+</script>
+
+</body>
+</html>
