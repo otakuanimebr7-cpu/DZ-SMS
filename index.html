@@ -20,310 +20,118 @@
 }
 *{box-sizing:border-box;margin:0;padding:0}
 body{
-  background:
-  radial-gradient(ellipse at 70% 0%,rgba(0,255,114,.10),transparent 35%),
-  var(--bg);
+  background:radial-gradient(ellipse at 70% 0%,rgba(0,255,114,.10),transparent 35%),var(--bg);
   color:var(--white);
   font-family:Arial,sans-serif;
   min-height:100vh;
 }
 button,input,select{font:inherit}
 button{cursor:pointer}
+button:disabled{cursor:not-allowed;opacity:.45}
 .app{display:flex;min-height:100vh}
 .sidebar{
-  width:245px;
-  background:rgba(7,16,11,.96);
+  width:245px;background:rgba(7,16,11,.96);
   border-right:1px solid var(--border);
-  padding:25px 17px;
-  position:fixed;
-  inset:0 auto 0 0;
-  z-index:20;
+  padding:25px 17px;position:fixed;inset:0 auto 0 0;z-index:20;
 }
-.brand{
-  font-size:27px;
-  font-weight:900;
-  letter-spacing:-1.5px;
-  margin:5px 10px 35px;
-}
+.brand{font-size:27px;font-weight:900;letter-spacing:-1.5px;margin:5px 10px 35px}
 .brand span{color:var(--green)}
-.brand small{
-  display:block;
-  color:var(--muted);
-  font-size:9px;
-  letter-spacing:4px;
-  margin-top:5px;
-}
-.nav-label{
-  color:#63766b;
-  font-size:10px;
-  letter-spacing:2px;
-  margin:25px 12px 12px;
-}
+.brand small{display:block;color:var(--muted);font-size:9px;letter-spacing:4px;margin-top:5px}
+.nav-label{color:#63766b;font-size:10px;letter-spacing:2px;margin:25px 12px 12px}
 .nav-item{
-  width:100%;
-  padding:14px 13px;
-  display:flex;
-  align-items:center;
-  gap:12px;
-  color:#a9beb0;
-  background:transparent;
-  border:1px solid transparent;
-  border-radius:11px;
-  text-align:left;
-  margin-bottom:5px;
-  font-size:14px;
+  width:100%;padding:14px 13px;display:flex;align-items:center;gap:12px;
+  color:#a9beb0;background:transparent;border:1px solid transparent;
+  border-radius:11px;text-align:left;margin-bottom:5px;font-size:14px;
 }
 .nav-item:hover,.nav-item.active{
-  color:var(--green);
-  background:rgba(0,255,114,.07);
-  border-color:var(--border);
+  color:var(--green);background:rgba(0,255,114,.07);border-color:var(--border);
 }
 .sidebar-bottom{
-  position:absolute;
-  bottom:22px;
-  left:17px;
-  right:17px;
-  padding:15px;
-  border:1px solid var(--border);
-  border-radius:13px;
-  background:#0c1911;
+  position:absolute;bottom:22px;left:17px;right:17px;padding:15px;
+  border:1px solid var(--border);border-radius:13px;background:#0c1911;
 }
 .sidebar-bottom strong{color:var(--green);font-size:12px}
 .sidebar-bottom p{font-size:11px;color:var(--muted);margin-top:7px}
-.main{
-  margin-left:245px;
-  width:calc(100% - 245px);
-  padding:25px 35px 50px;
-  max-width:1600px;
-}
-.topbar{
-  display:flex;
-  align-items:center;
-  justify-content:space-between;
-  gap:15px;
-  margin-bottom:35px;
-}
+.main{margin-left:245px;width:calc(100% - 245px);padding:25px 35px 50px;max-width:1600px}
+.topbar{display:flex;align-items:center;justify-content:space-between;gap:15px;margin-bottom:35px}
 .welcome h2{font-size:22px}
 .welcome p{font-size:12px;color:var(--muted);margin-top:6px}
 .top-actions{display:flex;align-items:center;gap:12px}
-.status{
-  border:1px solid var(--border);
-  color:var(--green);
-  padding:10px 13px;
-  border-radius:30px;
-  font-size:11px;
-}
+.status{border:1px solid var(--border);color:var(--green);padding:10px 13px;border-radius:30px;font-size:11px}
 .avatar{
-  width:39px;height:39px;
-  border-radius:50%;
+  width:39px;height:39px;border-radius:50%;
   background:linear-gradient(135deg,#00ff72,#006d39);
-  color:#001c0b;
-  display:grid;
-  place-items:center;
-  font-weight:900;
+  color:#001c0b;display:grid;place-items:center;font-weight:900;
 }
 .hero{
-  position:relative;
-  overflow:hidden;
-  border:1px solid var(--border);
-  border-radius:22px;
-  padding:36px;
-  background:
-  radial-gradient(circle at 85% 40%,rgba(0,255,114,.18),transparent 30%),
-  linear-gradient(120deg,#102419,#08110b);
+  position:relative;overflow:hidden;border:1px solid var(--border);
+  border-radius:22px;padding:36px;
+  background:radial-gradient(circle at 85% 40%,rgba(0,255,114,.18),transparent 30%),linear-gradient(120deg,#102419,#08110b);
   margin-bottom:25px;
 }
 .hero:after{
-  content:"";
-  position:absolute;
-  width:260px;height:260px;
-  border:1px solid rgba(0,255,114,.15);
-  border-radius:50%;
-  right:8%;top:-60px;
-  box-shadow:0 0 0 30px rgba(0,255,114,.025),
-  0 0 0 65px rgba(0,255,114,.02);
+  content:"";position:absolute;width:260px;height:260px;
+  border:1px solid rgba(0,255,114,.15);border-radius:50%;
+  right:8%;top:-60px;box-shadow:0 0 0 30px rgba(0,255,114,.025),0 0 0 65px rgba(0,255,114,.02);
 }
 .hero-content{position:relative;z-index:2;max-width:620px}
-.eyebrow{
-  color:var(--green);
-  font-size:10px;
-  letter-spacing:3px;
-  margin-bottom:18px;
-}
-.hero h1{
-  font-size:clamp(34px,5vw,58px);
-  line-height:1.05;
-  letter-spacing:-2px;
-}
+.eyebrow{color:var(--green);font-size:10px;letter-spacing:3px;margin-bottom:18px}
+.hero h1{font-size:clamp(34px,5vw,58px);line-height:1.05;letter-spacing:-2px}
 .hero h1 span{color:var(--green)}
-.hero p{
-  color:#a7baad;
-  line-height:1.7;
-  font-size:14px;
-  margin:15px 0 24px;
-  max-width:490px;
-}
-.primary{
-  background:var(--green);
-  color:#00200c;
-  border:0;
-  border-radius:9px;
-  padding:13px 20px;
-  font-weight:900;
-}
+.hero p{color:#a7baad;line-height:1.7;font-size:14px;margin:15px 0 24px;max-width:490px}
+.primary{background:var(--green);color:#00200c;border:0;border-radius:9px;padding:13px 20px;font-weight:900}
 .primary:hover{background:#7affae;box-shadow:0 0 22px #00ff7240}
-.stats{
-  display:grid;
-  grid-template-columns:repeat(3,1fr);
-  gap:15px;
-  margin-bottom:35px;
-}
-.stat{
-  padding:21px;
-  border:1px solid var(--border);
-  border-radius:15px;
-  background:linear-gradient(145deg,#101e16,#09110c);
-}
-.stat-head{
-  color:var(--muted);
-  font-size:12px;
-}
-.stat-value{
-  font-size:25px;
-  font-weight:900;
-  margin-top:14px;
-}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:15px;margin-bottom:35px}
+.stat{padding:21px;border:1px solid var(--border);border-radius:15px;background:linear-gradient(145deg,#101e16,#09110c)}
+.stat-head{color:var(--muted);font-size:12px}
+.stat-value{font-size:25px;font-weight:900;margin-top:14px}
 .stat-value.green{color:var(--green)}
-.stat-foot{
-  color:#718779;
-  font-size:10px;
-  margin-top:9px;
-}
-.section-head{
-  display:flex;
-  align-items:center;
-  justify-content:space-between;
-  gap:12px;
-  margin-bottom:19px;
-}
+.stat-foot{color:#718779;font-size:10px;margin-top:9px}
+.section-head{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:19px}
 .section-head h2{font-size:21px}
 .section-head p{font-size:12px;color:var(--muted);margin-top:6px}
 .section-head a{font-size:12px;color:var(--green)}
-.search-row{
-  display:flex;
-  gap:10px;
-  margin-bottom:19px;
-}
+.search-row{display:flex;gap:10px;margin-bottom:19px}
 .search-row input,.search-row select{
-  background:#0b1710;
-  border:1px solid var(--border);
-  color:white;
-  padding:13px;
-  border-radius:9px;
-  outline:none;
-  min-width:0;
+  background:#0b1710;border:1px solid var(--border);color:white;
+  padding:13px;border-radius:9px;outline:none;min-width:0;
 }
 .search-row input{flex:1}
-.search-row select{width:145px}
-.services{
-  display:grid;
-  grid-template-columns:repeat(4,minmax(0,1fr));
-  gap:15px;
-}
+.search-row select{width:190px}
+.services{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:15px}
 .service{
   background:linear-gradient(145deg,#101e16,#09110c);
-  border:1px solid var(--border);
-  border-radius:16px;
-  padding:19px;
-  transition:.25s;
-  position:relative;
-  overflow:hidden;
+  border:1px solid var(--border);border-radius:16px;padding:19px;
+  transition:.25s;position:relative;overflow:hidden;
 }
-.service:hover{
-  transform:translateY(-5px);
-  border-color:var(--green);
-  box-shadow:0 10px 35px #00ff7212;
-}
-.service-top{
-  display:flex;
-  justify-content:space-between;
-  align-items:center;
-}
-.service-icon{
-  width:45px;height:45px;
-  border-radius:12px;
-  background:#173222;
-  display:grid;
-  place-items:center;
-  font-size:23px;
-}
-.available{
-  font-size:9px;
-  color:#9caa9f;
-  border:1px solid #34473a;
-  border-radius:20px;
-  padding:5px 8px;
-}
-.service h3{font-size:16px;margin-top:19px}
-.service p{font-size:11px;color:var(--muted);margin-top:7px;min-height:28px}
-.service-price{
-  color:var(--green);
-  font-weight:900;
-  font-size:21px;
-  margin:17px 0;
-}
+.service:hover{transform:translateY(-4px);border-color:var(--green);box-shadow:0 10px 35px #00ff7212}
+.service-top{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.service-icon{width:45px;height:45px;border-radius:12px;background:#173222;display:grid;place-items:center;font-size:23px}
+.available{font-size:9px;color:#9caa9f;border:1px solid #34473a;border-radius:20px;padding:5px 8px}
+.available.good{color:var(--green);border-color:var(--green)}
+.service h3{font-size:16px;margin-top:19px;overflow-wrap:anywhere}
+.service p{font-size:11px;color:var(--muted);margin-top:7px;min-height:28px;overflow-wrap:anywhere}
+.service-price{color:var(--green);font-weight:900;font-size:19px;margin:17px 0 5px}
+.service small{display:block;color:#82988a;font-size:10px;margin-bottom:14px}
 .service button{
-  width:100%;
-  border:1px solid var(--border);
-  background:#102519;
-  color:var(--green);
-  border-radius:8px;
-  padding:11px;
-  font-weight:800;
+  width:100%;border:1px solid var(--border);background:#102519;color:var(--green);
+  border-radius:8px;padding:11px;font-weight:800;
 }
-.service button:hover{background:var(--green);color:#001b09}
-.info{
-  margin-top:25px;
-  border:1px solid var(--border);
-  border-radius:13px;
-  padding:17px;
-  background:#0b1710;
-  color:var(--muted);
-  font-size:12px;
-  line-height:1.7;
-}
+.service button:not(:disabled):hover{background:var(--green);color:#001b09}
+.info{margin-top:25px;border:1px solid var(--border);border-radius:13px;padding:17px;background:#0b1710;color:var(--muted);font-size:12px;line-height:1.7}
 .info strong{color:var(--green)}
 .page{display:none}
 .page.active{display:block}
-.empty{
-  border:1px dashed #284532;
-  border-radius:14px;
-  padding:35px 15px;
-  text-align:center;
-  color:var(--muted);
-  font-size:13px;
-}
-.mobile-menu{display:none}
-footer{
-  border-top:1px solid var(--border);
-  margin-top:45px;
-  padding-top:22px;
-  color:#687d70;
-  font-size:11px;
-  text-align:center;
-}
-@media(max-width:1100px){
-  .services{grid-template-columns:repeat(2,1fr)}
-}
+.empty{border:1px dashed #284532;border-radius:14px;padding:35px 15px;text-align:center;color:var(--muted);font-size:13px;grid-column:1/-1}
+.mobile-menu{display:none;background:transparent;color:var(--green);border:0;font-size:24px}
+.loading{padding:30px;text-align:center;color:var(--green);grid-column:1/-1}
+footer{border-top:1px solid var(--border);margin-top:45px;padding-top:22px;color:#687d70;font-size:11px;text-align:center}
+@media(max-width:1100px){.services{grid-template-columns:repeat(2,1fr)}}
 @media(max-width:700px){
-  .sidebar{
-    transform:translateX(-100%);
-    transition:.25s;
-    box-shadow:20px 0 50px #0008;
-  }
+  .sidebar{transform:translateX(-100%);transition:.25s;box-shadow:20px 0 50px #0008}
   .sidebar.open{transform:translateX(0)}
   .main{margin-left:0;width:100%;padding:18px 15px 35px}
-  .mobile-menu{display:block;background:transparent;color:var(--green);border:0;font-size:24px}
+  .mobile-menu{display:block}
   .topbar{margin-bottom:23px}
   .welcome h2{font-size:18px}
   .status{display:none}
@@ -338,15 +146,12 @@ footer{
   .service{padding:13px}
   .service h3{font-size:14px}
   .service p{font-size:10px}
-  .service-price{font-size:18px}
+  .service-price{font-size:17px}
   .service-icon{width:38px;height:38px;font-size:20px}
   .available{font-size:8px;padding:4px}
-  .search-row select{width:115px}
+  .search-row select{width:135px}
 }
-@media(max-width:360px){
-  .services{grid-template-columns:1fr}
-  .stats{grid-template-columns:1fr}
-}
+@media(max-width:360px){.services{grid-template-columns:1fr}.stats{grid-template-columns:1fr}}
 </style>
 </head>
 
@@ -367,7 +172,7 @@ footer{
 
   <div class="sidebar-bottom">
     <strong>✦ DZ SMS SYSTEM</strong>
-    <p>Plataforma em desenvolvimento</p>
+    <p>Conectado à infraestrutura 5SIM</p>
   </div>
 </aside>
 
@@ -381,7 +186,7 @@ footer{
       </div>
     </div>
     <div class="top-actions">
-      <div class="status">● SISTEMA ONLINE</div>
+      <div class="status" id="systemStatus">● CONECTANDO...</div>
       <div class="avatar">DZ</div>
     </div>
   </div>
@@ -392,8 +197,8 @@ footer{
         <div class="eyebrow">✦ NEXT GENERATION PLATFORM</div>
         <h1>O futuro da<br><span>conectividade.</span></h1>
         <p>
-          Gerencie suas ativações em uma experiência digital
-          moderna, rápida e intuitiva. Tudo em um só lugar.
+          Explore serviços e números disponíveis em diversos países,
+          com consulta automática à infraestrutura 5SIM.
         </p>
         <button class="primary" onclick="showPage('catalogo')">EXPLORAR CATÁLOGO →</button>
       </div>
@@ -401,50 +206,53 @@ footer{
 
     <div class="stats">
       <div class="stat">
-        <div class="stat-head">SALDO DA CONTA</div>
-        <div class="stat-value green">R$ 0,00</div>
-        <div class="stat-foot">Carteira ainda não ativada</div>
+        <div class="stat-head">PAÍSES DISPONÍVEIS</div>
+        <div class="stat-value green" id="countryCount">—</div>
+        <div class="stat-foot">Países recebidos da 5SIM</div>
       </div>
       <div class="stat">
-        <div class="stat-head">PEDIDOS</div>
-        <div class="stat-value">0</div>
-        <div class="stat-foot">Nenhuma compra realizada</div>
+        <div class="stat-head">OPÇÕES DE SERVIÇO</div>
+        <div class="stat-value" id="serviceCount">—</div>
+        <div class="stat-foot">Opções retornadas pela API</div>
       </div>
       <div class="stat">
-        <div class="stat-head">ATIVAÇÕES</div>
-        <div class="stat-value">0</div>
-        <div class="stat-foot">Aguardando integração</div>
+        <div class="stat-head">NÚMEROS DISPONÍVEIS</div>
+        <div class="stat-value" id="stockCount">—</div>
+        <div class="stat-foot">Estoque informado pela 5SIM</div>
       </div>
     </div>
 
     <div class="section-head">
-      <div><h2>Serviços em destaque</h2><p>Explore nosso catálogo.</p></div>
+      <div><h2>Serviços em destaque</h2><p>Opções com estoque no país selecionado.</p></div>
       <a href="#" onclick="showPage('catalogo');return false">Ver todos →</a>
     </div>
-    <div class="services" id="featured"></div>
+    <div class="services" id="featured">
+      <div class="loading">Carregando catálogo...</div>
+    </div>
   </section>
 
   <section class="page" id="catalogo">
     <div class="section-head">
-      <div><h2>Catálogo de serviços</h2><p>Encontre o serviço desejado.</p></div>
+      <div><h2>Catálogo de serviços</h2><p>Ofertas consultadas diretamente na 5SIM.</p></div>
     </div>
     <div class="search-row">
-      <input id="search" placeholder="⌕  Pesquisar serviço..." oninput="filterServices()">
-      <select id="country" onchange="filterServices()">
-        <option value="">Países</option>
-        <option value="Brasil">Brasil</option>
+      <input id="search" placeholder="⌕ Pesquisar serviço ou operadora..." oninput="filterServices()">
+      <select id="country" onchange="loadOffers()">
+        <option value="">Carregando países...</option>
       </select>
     </div>
-    <div class="services" id="allServices"></div>
+    <div class="services" id="allServices">
+      <div class="loading">Carregando ofertas...</div>
+    </div>
     <div class="info">
-      <strong>Informação:</strong> catálogo demonstrativo. A disponibilidade
-      e os preços reais serão carregados da Hero SMS após a integração.
+      <strong>Informação:</strong> os custos são exibidos exatamente como recebidos da API da 5SIM.
+      Eles ainda não representam o preço final cobrado do cliente. Opções sem estoque não podem ser selecionadas.
     </div>
   </section>
 
   <section class="page" id="pedidos">
     <div class="section-head"><div><h2>Meus pedidos</h2><p>Acompanhe suas solicitações.</p></div></div>
-    <div class="empty">▤<br><br>Nenhum pedido encontrado.<br>Seus pedidos aparecerão aqui.</div>
+    <div class="empty">▤<br><br>Nenhum pedido encontrado.<br>O sistema de compras será implementado em outra etapa.</div>
   </section>
 
   <section class="page" id="carteira">
@@ -454,7 +262,7 @@ footer{
       <div class="stat-value green">R$ 0,00</div>
       <div class="stat-foot">Sistema de pagamentos ainda não ativado.</div>
     </div>
-    <div class="info">A carteira será ativada após a implementação dos pagamentos e do sistema de clientes.</div>
+    <div class="info">A carteira será ativada após a implementação segura dos pagamentos e do sistema de clientes.</div>
   </section>
 
   <section class="page" id="historico">
@@ -467,55 +275,264 @@ footer{
 </div>
 
 <script>
-const services=[
- {name:"WhatsApp",icon:"🟢",price:"R$ 6,00",description:"Ativação para WhatsApp"},
- {name:"Telegram",icon:"✈️",price:"A consultar",description:"Serviços Telegram"},
- {name:"Instagram",icon:"📸",price:"A consultar",description:"Serviços Instagram"},
- {name:"TikTok",icon:"🎵",price:"A consultar",description:"Serviços TikTok"},
- {name:"Facebook",icon:"🔵",price:"A consultar",description:"Serviços Facebook"},
- {name:"Google",icon:"🌐",price:"A consultar",description:"Serviços Google"},
- {name:"Outros",icon:"⚡",price:"A consultar",description:"Outros serviços disponíveis"},
- {name:"E-mail",icon:"✉️",price:"A consultar",description:"Serviços de e-mail"}
-];
+const API = "https://dz-sms-1.onrender.com";
 
-function card(s){
- return `<article class="service">
-  <div class="service-top">
-   <div class="service-icon">${s.icon}</div>
-   <span class="available">CATÁLOGO</span>
-  </div>
-  <h3>${s.name}</h3>
-  <p>${s.description}</p>
-  <div class="service-price">${s.price}</div>
-  <button onclick="selectService('${s.name}')">CONSULTAR SERVIÇO</button>
- </article>`;
+let countriesData = {};
+let offersData = [];
+let currentCountry = "brazil";
+
+const icons = {
+  whatsapp:"🟢",
+  telegram:"✈️",
+  instagram:"📸",
+  tiktok:"🎵",
+  facebook:"🔵",
+  google:"🌐",
+  amazon:"📦",
+  discord:"🎮",
+  twitter:"𝕏",
+  x:"𝕏",
+  default:"⚡"
+};
+
+function escapeHTML(value){
+  return String(value ?? "").replace(/[&<>"']/g, char => ({
+    "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"
+  })[char]);
 }
 
-function render(){
- document.getElementById("featured").innerHTML=services.slice(0,4).map(card).join("");
- document.getElementById("allServices").innerHTML=services.map(card).join("");
+function iconFor(name){
+  const key = String(name).toLowerCase();
+  return icons[key] || icons.default;
 }
+
+function formatNumber(value){
+  return Number(value || 0).toLocaleString("pt-BR");
+}
+
+async function apiGet(path){
+  const response = await fetch(API + path);
+  if(!response.ok){
+    let message = "Erro ao consultar o servidor DZ SMS.";
+    try{
+      const data = await response.json();
+      message = data.detail || message;
+    }catch(e){}
+    throw new Error(message);
+  }
+  return response.json();
+}
+
+async function checkStatus(){
+  try{
+    const data = await apiGet("/api/status");
+    if(data.integracao_configurada){
+      document.getElementById("systemStatus").textContent = "● 5SIM CONECTADA";
+    }else{
+      document.getElementById("systemStatus").textContent = "● API NÃO CONFIGURADA";
+    }
+  }catch(error){
+    document.getElementById("systemStatus").textContent = "● SERVIDOR INDISPONÍVEL";
+  }
+}
+
+async function loadCountries(){
+  const select = document.getElementById("country");
+  select.innerHTML = '<option value="">Carregando países...</option>';
+
+  try{
+    countriesData = await apiGet("/api/paises");
+
+    const entries = Object.entries(countriesData || {});
+    if(!entries.length) throw new Error("A 5SIM não retornou países.");
+
+    document.getElementById("countryCount").textContent = formatNumber(entries.length);
+
+    entries.sort((a,b) => {
+      const nameA = a[1].text_en || a[0];
+      const nameB = b[1].text_en || b[0];
+      return nameA.localeCompare(nameB);
+    });
+
+    select.innerHTML = entries.map(([code,data]) => {
+      const name = data.text_en || code;
+      const label = code === "brazil" ? "Brasil" : name;
+      return `<option value="${escapeHTML(code)}">${escapeHTML(label)}</option>`;
+    }).join("");
+
+    const brazilExists = entries.some(([code]) => code === "brazil");
+    currentCountry = brazilExists ? "brazil" : entries[0][0];
+    select.value = currentCountry;
+
+    await loadOffers();
+
+  }catch(error){
+    select.innerHTML = '<option value="">Erro ao carregar países</option>';
+    showError(error.message);
+  }
+}
+
+async function loadOffers(){
+  const select = document.getElementById("country");
+  const country = select.value || currentCountry;
+  if(!country) return;
+
+  currentCountry = country;
+
+  document.getElementById("allServices").innerHTML =
+    '<div class="loading">Consultando ofertas da 5SIM...</div>';
+
+  document.getElementById("featured").innerHTML =
+    '<div class="loading">Atualizando destaques...</div>';
+
+  try{
+    const data = await apiGet(
+      "/api/ofertas?pais=" + encodeURIComponent(country)
+    );
+
+    offersData = [];
+
+    // Estrutura recebida: país > produto > operadora > dados
+    const countryOffers = data[country] || {};
+
+    Object.entries(countryOffers).forEach(([product,operators]) => {
+      Object.entries(operators || {}).forEach(([operator,details]) => {
+        offersData.push({
+          product,
+          operator,
+          cost: details.cost,
+          count: Number(details.count || 0),
+          rate: details.rate
+        });
+      });
+    });
+
+    offersData.sort((a,b) => {
+      if((b.count > 0) !== (a.count > 0)) return b.count > 0 ? 1 : -1;
+      return a.product.localeCompare(b.product);
+    });
+
+    const totalStock = offersData.reduce((sum,item) => sum + item.count,0);
+    const availableOptions = offersData.filter(item => item.count > 0).length;
+
+    document.getElementById("serviceCount").textContent =
+      formatNumber(availableOptions);
+
+    document.getElementById("stockCount").textContent =
+      formatNumber(totalStock);
+
+    renderOffers();
+
+  }catch(error){
+    offersData = [];
+    document.getElementById("serviceCount").textContent = "0";
+    document.getElementById("stockCount").textContent = "0";
+    showError(error.message);
+  }
+}
+
+function card(item){
+  const productName = item.product;
+  const operatorName = item.operator;
+  const available = item.count > 0;
+  const cost = Number(item.cost);
+
+  const costText = Number.isFinite(cost)
+    ? cost.toFixed(4)
+    : "Não informado";
+
+  const buttonText = available ? "CONSULTAR OPÇÃO" : "SEM ESTOQUE";
+
+  return `
+    <article class="service">
+      <div class="service-top">
+        <div class="service-icon">${iconFor(productName)}</div>
+        <span class="available ${available ? "good" : ""}">
+          ${available ? "DISPONÍVEL" : "SEM ESTOQUE"}
+        </span>
+      </div>
+
+      <h3>${escapeHTML(productName)}</h3>
+      <p>Operadora: ${escapeHTML(operatorName)}</p>
+
+      <div class="service-price">${costText}</div>
+      <small>Custo informado pela 5SIM</small>
+
+      <p>Estoque: ${formatNumber(item.count)} número(s)</p>
+
+      <button ${available ? "" : "disabled"}
+        onclick="selectService('${escapeHTML(productName)}','${escapeHTML(operatorName)}')">
+        ${buttonText}
+      </button>
+    </article>
+  `;
+}
+
+function renderOffers(){
+  const featured = document.getElementById("featured");
+  const all = document.getElementById("allServices");
+
+  const available = offersData.filter(item => item.count > 0);
+  const featuredItems = available.slice(0,4);
+
+  featured.innerHTML = featuredItems.length
+    ? featuredItems.map(card).join("")
+    : '<div class="empty">Nenhuma opção com estoque neste país.</div>';
+
+  filterServices();
+}
+
 function filterServices(){
- const q=document.getElementById("search").value.toLowerCase();
- document.getElementById("allServices").innerHTML=
- services.filter(s=>s.name.toLowerCase().includes(q)).map(card).join("")
- ||'<div class="empty">Nenhum serviço encontrado.</div>';
+  const query = document.getElementById("search").value.toLowerCase().trim();
+
+  const filtered = offersData.filter(item => {
+    return item.product.toLowerCase().includes(query) ||
+      item.operator.toLowerCase().includes(query);
+  });
+
+  document.getElementById("allServices").innerHTML = filtered.length
+    ? filtered.map(card).join("")
+    : '<div class="empty">Nenhum serviço encontrado.</div>';
 }
+
+function showError(message){
+  const html = `
+    <div class="empty">
+      Não foi possível carregar as ofertas.<br><br>
+      ${escapeHTML(message)}<br><br>
+      Tente novamente em alguns instantes.
+    </div>
+  `;
+
+  document.getElementById("featured").innerHTML = html;
+  document.getElementById("allServices").innerHTML = html;
+}
+
+function selectService(product,operator){
+  alert(
+    "Opção selecionada: " + product +
+    "\nOperadora: " + operator +
+    "\n\nA compra automática ainda não está ativada."
+  );
+}
+
 function showPage(id,btn){
- document.querySelectorAll(".page").forEach(p=>p.classList.remove("active"));
- document.getElementById(id).classList.add("active");
- document.querySelectorAll(".nav-item").forEach(b=>b.classList.remove("active"));
- if(btn)btn.classList.add("active");
- document.getElementById("sidebar").classList.remove("open");
- window.scrollTo({top:0,behavior:"smooth"});
+  document.querySelectorAll(".page").forEach(page => page.classList.remove("active"));
+  document.getElementById(id).classList.add("active");
+
+  document.querySelectorAll(".nav-item").forEach(item => item.classList.remove("active"));
+  if(btn) btn.classList.add("active");
+
+  document.getElementById("sidebar").classList.remove("open");
+  window.scrollTo({top:0,behavior:"smooth"});
 }
+
 function toggleMenu(){
- document.getElementById("sidebar").classList.toggle("open");
+  document.getElementById("sidebar").classList.toggle("open");
 }
-function selectService(name){
- alert("Você selecionou "+name+". A consulta real será habilitada na próxima etapa, após a integração com a Hero SMS.");
-}
-render();
+
+checkStatus();
+loadCountries();
 </script>
 </body>
 </html>
