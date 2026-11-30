@@ -233,7 +233,7 @@ footer{border-top:1px solid var(--border);margin-top:45px;padding-top:22px;color
 
   <section class="page" id="catalogo">
     <div class="section-head">
-      <div><h2>Catálogo de serviços</h2><p>Ofertas consultadas diretamente na 5SIM.</p></div>
+      <div><h2>Catálogo de serviços</h2><p>Preços finais em reais, consultados pela API DZ SMS.</p></div>
     </div>
     <div class="search-row">
       <input id="search" placeholder="⌕ Pesquisar serviço ou operadora..." oninput="filterServices()">
@@ -245,8 +245,9 @@ footer{border-top:1px solid var(--border);margin-top:45px;padding-top:22px;color
       <div class="loading">Carregando ofertas...</div>
     </div>
     <div class="info">
-      <strong>Informação:</strong> os custos são exibidos exatamente como recebidos da API da 5SIM.
-      Eles ainda não representam o preço final cobrado do cliente. Opções sem estoque não podem ser selecionadas.
+      <strong>PREÇOS DZ SMS:</strong>
+      WhatsApp com preço fixo configurado. Os demais serviços seguem o custo do fornecedor convertido para reais, mais a margem configurada.
+      O estoque é consultado na 5SIM. A compra automática e os pagamentos ainda não estão ativados.
     </div>
   </section>
 
@@ -310,22 +311,37 @@ function formatNumber(value){
   return Number(value || 0).toLocaleString("pt-BR");
 }
 
+function formatBRL(value){
+  const number = Number(value);
+  if(!Number.isFinite(number)) return "Preço indisponível";
+
+  return number.toLocaleString("pt-BR",{
+    style:"currency",
+    currency:"BRL"
+  });
+}
+
 async function apiGet(path){
   const response = await fetch(API + path);
+
   if(!response.ok){
     let message = "Erro ao consultar o servidor DZ SMS.";
+
     try{
       const data = await response.json();
       message = data.detail || message;
     }catch(e){}
+
     throw new Error(message);
   }
+
   return response.json();
 }
 
 async function checkStatus(){
   try{
     const data = await apiGet("/api/status");
+
     if(data.integracao_configurada){
       document.getElementById("systemStatus").textContent = "● 5SIM CONECTADA";
     }else{
@@ -344,9 +360,13 @@ async function loadCountries(){
     countriesData = await apiGet("/api/paises");
 
     const entries = Object.entries(countriesData || {});
-    if(!entries.length) throw new Error("A 5SIM não retornou países.");
 
-    document.getElementById("countryCount").textContent = formatNumber(entries.length);
+    if(!entries.length){
+      throw new Error("A 5SIM não retornou países.");
+    }
+
+    document.getElementById("countryCount").textContent =
+      formatNumber(entries.length);
 
     entries.sort((a,b) => {
       const nameA = a[1].text_en || a[0];
@@ -357,10 +377,12 @@ async function loadCountries(){
     select.innerHTML = entries.map(([code,data]) => {
       const name = data.text_en || code;
       const label = code === "brazil" ? "Brasil" : name;
+
       return `<option value="${escapeHTML(code)}">${escapeHTML(label)}</option>`;
     }).join("");
 
     const brazilExists = entries.some(([code]) => code === "brazil");
+
     currentCountry = brazilExists ? "brazil" : entries[0][0];
     select.value = currentCountry;
 
@@ -375,32 +397,39 @@ async function loadCountries(){
 async function loadOffers(){
   const select = document.getElementById("country");
   const country = select.value || currentCountry;
+
   if(!country) return;
 
   currentCountry = country;
 
   document.getElementById("allServices").innerHTML =
-    '<div class="loading">Consultando ofertas da 5SIM...</div>';
+    '<div class="loading">Consultando preços e ofertas...</div>';
 
   document.getElementById("featured").innerHTML =
     '<div class="loading">Atualizando destaques...</div>';
 
   try{
+    // Agora consulta os PREÇOS DE VENDA calculados pelo backend.
     const data = await apiGet(
-      "/api/ofertas?pais=" + encodeURIComponent(country)
+      "/api/ofertas-venda?pais=" + encodeURIComponent(country)
     );
 
     offersData = [];
 
-    // Estrutura recebida: país > produto > operadora > dados
+    // Estrutura: país > produto > operadora > dados.
     const countryOffers = data[country] || {};
 
     Object.entries(countryOffers).forEach(([product,operators]) => {
       Object.entries(operators || {}).forEach(([operator,details]) => {
+
+        const salePrice = details.sale_price_brl;
+
         offersData.push({
           product,
           operator,
           cost: details.cost,
+          salePrice: salePrice,
+          currency: details.currency || "BRL",
           count: Number(details.count || 0),
           rate: details.rate
         });
@@ -408,12 +437,20 @@ async function loadOffers(){
     });
 
     offersData.sort((a,b) => {
-      if((b.count > 0) !== (a.count > 0)) return b.count > 0 ? 1 : -1;
+      if((b.count > 0) !== (a.count > 0)){
+        return b.count > 0 ? 1 : -1;
+      }
+
       return a.product.localeCompare(b.product);
     });
 
-    const totalStock = offersData.reduce((sum,item) => sum + item.count,0);
-    const availableOptions = offersData.filter(item => item.count > 0).length;
+    const totalStock = offersData.reduce(
+      (sum,item) => sum + item.count,0
+    );
+
+    const availableOptions = offersData.filter(
+      item => item.count > 0
+    ).length;
 
     document.getElementById("serviceCount").textContent =
       formatNumber(availableOptions);
@@ -425,44 +462,57 @@ async function loadOffers(){
 
   }catch(error){
     offersData = [];
+
     document.getElementById("serviceCount").textContent = "0";
     document.getElementById("stockCount").textContent = "0";
+
     showError(error.message);
   }
 }
 
-function card(item){
+function card(item,index){
   const productName = item.product;
   const operatorName = item.operator;
   const available = item.count > 0;
-  const cost = Number(item.cost);
 
-  const costText = Number.isFinite(cost)
-    ? cost.toFixed(4)
-    : "Não informado";
+  const hasSalePrice =
+    item.salePrice !== null &&
+    item.salePrice !== undefined &&
+    item.salePrice !== "" &&
+    Number.isFinite(Number(item.salePrice));
 
-  const buttonText = available ? "CONSULTAR OPÇÃO" : "SEM ESTOQUE";
+  const priceText = hasSalePrice
+    ? formatBRL(item.salePrice)
+    : "Preço indisponível";
+
+  const buttonText = available
+    ? "CONSULTAR OPÇÃO"
+    : "SEM ESTOQUE";
 
   return `
     <article class="service">
       <div class="service-top">
         <div class="service-icon">${iconFor(productName)}</div>
+
         <span class="available ${available ? "good" : ""}">
           ${available ? "DISPONÍVEL" : "SEM ESTOQUE"}
         </span>
       </div>
 
       <h3>${escapeHTML(productName)}</h3>
+
       <p>Operadora: ${escapeHTML(operatorName)}</p>
 
-      <div class="service-price">${costText}</div>
-      <small>Custo informado pela 5SIM</small>
+      <div class="service-price">${priceText}</div>
+
+      <small>Preço final DZ SMS</small>
 
       <p>Estoque: ${formatNumber(item.count)} número(s)</p>
 
-      <button ${available ? "" : "disabled"}
-        onclick="selectService('${escapeHTML(productName)}','${escapeHTML(operatorName)}')">
-        ${buttonText}
+      <button
+        ${available && hasSalePrice ? "" : "disabled"}
+        onclick="selectService(${index})">
+        ${available && hasSalePrice ? buttonText : (!available ? "SEM ESTOQUE" : "PREÇO INDISPONÍVEL")}
       </button>
     </article>
   `;
@@ -470,28 +520,34 @@ function card(item){
 
 function renderOffers(){
   const featured = document.getElementById("featured");
-  const all = document.getElementById("allServices");
 
-  const available = offersData.filter(item => item.count > 0);
+  const available = offersData
+    .map((item,index) => ({item,index}))
+    .filter(entry => entry.item.count > 0);
+
   const featuredItems = available.slice(0,4);
 
   featured.innerHTML = featuredItems.length
-    ? featuredItems.map(card).join("")
+    ? featuredItems.map(entry => card(entry.item,entry.index)).join("")
     : '<div class="empty">Nenhuma opção com estoque neste país.</div>';
 
   filterServices();
 }
 
 function filterServices(){
-  const query = document.getElementById("search").value.toLowerCase().trim();
+  const query = document.getElementById("search").value
+    .toLowerCase()
+    .trim();
 
-  const filtered = offersData.filter(item => {
-    return item.product.toLowerCase().includes(query) ||
-      item.operator.toLowerCase().includes(query);
-  });
+  const filtered = offersData
+    .map((item,index) => ({item,index}))
+    .filter(entry => {
+      return entry.item.product.toLowerCase().includes(query) ||
+        entry.item.operator.toLowerCase().includes(query);
+    });
 
   document.getElementById("allServices").innerHTML = filtered.length
-    ? filtered.map(card).join("")
+    ? filtered.map(entry => card(entry.item,entry.index)).join("")
     : '<div class="empty">Nenhum serviço encontrado.</div>';
 }
 
@@ -508,22 +564,37 @@ function showError(message){
   document.getElementById("allServices").innerHTML = html;
 }
 
-function selectService(product,operator){
+function selectService(index){
+  const item = offersData[index];
+
+  if(!item) return;
+
   alert(
-    "Opção selecionada: " + product +
-    "\nOperadora: " + operator +
+    "Opção selecionada: " + item.product +
+    "\nOperadora: " + item.operator +
+    "\nPreço: " + formatBRL(item.salePrice) +
+    "\nEstoque: " + formatNumber(item.count) +
     "\n\nA compra automática ainda não está ativada."
   );
 }
 
 function showPage(id,btn){
-  document.querySelectorAll(".page").forEach(page => page.classList.remove("active"));
+  document.querySelectorAll(".page").forEach(page => {
+    page.classList.remove("active");
+  });
+
   document.getElementById(id).classList.add("active");
 
-  document.querySelectorAll(".nav-item").forEach(item => item.classList.remove("active"));
-  if(btn) btn.classList.add("active");
+  document.querySelectorAll(".nav-item").forEach(item => {
+    item.classList.remove("active");
+  });
+
+  if(btn){
+    btn.classList.add("active");
+  }
 
   document.getElementById("sidebar").classList.remove("open");
+
   window.scrollTo({top:0,behavior:"smooth"});
 }
 
