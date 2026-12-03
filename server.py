@@ -6,8 +6,9 @@ import requests
 from decimal import Decimal, InvalidOperation, ROUND_HALF_UP
 from urllib.parse import quote
 
-from fastapi import FastAPI, HTTPException, Query
+from fastapi import FastAPI, HTTPException
 from fastapi.middleware.cors import CORSMiddleware
+from supabase import create_client, Client
 
 APP_NAME = "DZ SMS"
 API_BASE = "https://5sim.net/v1"
@@ -18,13 +19,31 @@ USD_BRL_RATE = os.getenv("USD_BRL_RATE")
 WHATSAPP_PRICE_BRL = Decimal("6.00")
 PROFIT_MARGIN_BRL = Decimal("2.00")
 
+# Supabase
+SUPABASE_URL = os.getenv("SUPABASE_URL")
+SUPABASE_SECRET_KEY = os.getenv("SUPABASE_SECRET_KEY")
+
 logging.basicConfig(level=logging.INFO)
 logger = logging.getLogger("dz-sms")
 
+supabase: Client | None = None
+
+if SUPABASE_URL and SUPABASE_SECRET_KEY:
+    try:
+        supabase = create_client(
+            SUPABASE_URL,
+            SUPABASE_SECRET_KEY
+        )
+        logger.info("Cliente Supabase inicializado.")
+    except Exception:
+        logger.exception("Falha ao inicializar Supabase.")
+else:
+    logger.warning("Supabase ainda não configurado.")
+
 app = FastAPI(
     title="DZ SMS API",
-    description="Plataforma de revenda DZ SMS - integração 5SIM",
-    version="4.0.0"
+    description="Plataforma de revenda DZ SMS - integração 5SIM e Supabase",
+    version="5.0.0"
 )
 
 app.add_middleware(
@@ -93,6 +112,20 @@ def sim5_get(endpoint, params=None, autenticado=False):
 
 
 # =====================================
+# CONEXÃO COM SUPABASE
+# =====================================
+
+def obter_banco():
+    if supabase is None:
+        raise HTTPException(
+            status_code=503,
+            detail="Banco de dados não configurado."
+        )
+
+    return supabase
+
+
+# =====================================
 # CONFIGURAÇÃO DE PREÇOS
 # =====================================
 
@@ -104,7 +137,9 @@ def obter_cotacao():
         )
 
     try:
-        cotacao = Decimal(USD_BRL_RATE.replace(",", "."))
+        cotacao = Decimal(
+            USD_BRL_RATE.replace(",", ".")
+        )
 
         if cotacao <= 0:
             raise ValueError()
@@ -191,7 +226,7 @@ def inicio():
         "plataforma": APP_NAME,
         "fornecedor": "5SIM",
         "status": "online",
-        "versao": "4.0.0"
+        "versao": "5.0.0"
     }
 
 
@@ -201,8 +236,37 @@ def status():
         "plataforma": APP_NAME,
         "fornecedor": "5SIM",
         "status": "online",
-        "integracao_configurada": bool(API_KEY)
+        "integracao_configurada": bool(API_KEY),
+        "banco_configurado": supabase is not None
     }
+
+
+# =====================================
+# TESTE DO BANCO DE DADOS
+# =====================================
+
+@app.get("/api/banco/status")
+def banco_status():
+    banco = obter_banco()
+
+    try:
+        banco.table("perfis").select(
+            "id"
+        ).limit(1).execute()
+
+        return {
+            "plataforma": APP_NAME,
+            "banco": "conectado",
+            "tabelas": "acessíveis"
+        }
+
+    except Exception:
+        logger.exception("Falha ao consultar banco de dados.")
+
+        raise HTTPException(
+            status_code=503,
+            detail="Não foi possível consultar as tabelas do banco."
+        )
 
 
 # =====================================
