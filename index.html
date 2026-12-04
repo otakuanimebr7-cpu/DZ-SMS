@@ -6,76 +6,156 @@
 <meta name="theme-color" content="#050a08">
 <title>DZ SMS — Next Generation</title>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
 <style>
-:root{--bg:#050a08;--panel:#0b1510;--panel2:#101e16;--green:#00ff72;--green2:#00c95a;--white:#f2fff7;--muted:#8ba497;--border:rgba(0,255,114,.15)}
+:root{
+--bg:#050a08;--panel:#0b1510;--panel2:#101e16;
+--green:#00ff72;--green2:#00c95a;--white:#f2fff7;
+--muted:#8ba497;--border:rgba(0,255,114,.15)
+}
 *{box-sizing:border-box;margin:0;padding:0}
-body{background:radial-gradient(ellipse at 70% 0%,rgba(0,255,114,.10),transparent 35%),var(--bg);color:var(--white);font-family:Arial,sans-serif;min-height:100vh}
-button,input,select{font:inherit}button{cursor:pointer}button:disabled{cursor:not-allowed;opacity:.45}
+body{
+background:radial-gradient(ellipse at 70% 0%,rgba(0,255,114,.10),transparent 35%),var(--bg);
+color:var(--white);font-family:Arial,sans-serif;min-height:100vh
+}
+button,input,select{font:inherit}
+button{cursor:pointer}
+button:disabled{cursor:not-allowed;opacity:.45}
 .app{display:flex;min-height:100vh}
-.sidebar{width:245px;background:rgba(7,16,11,.96);border-right:1px solid var(--border);padding:25px 17px;position:fixed;inset:0 auto 0 0;z-index:20}
-.brand{font-size:27px;font-weight:900;letter-spacing:-1.5px;margin:5px 10px 35px}.brand span{color:var(--green)}.brand small{display:block;color:var(--muted);font-size:9px;letter-spacing:4px;margin-top:5px}
+.sidebar{
+width:245px;background:rgba(7,16,11,.96);
+border-right:1px solid var(--border);padding:25px 17px;
+position:fixed;inset:0 auto 0 0;z-index:20
+}
+.brand{font-size:27px;font-weight:900;letter-spacing:-1.5px;margin:5px 10px 35px}
+.brand span{color:var(--green)}
+.brand small{display:block;color:var(--muted);font-size:9px;letter-spacing:4px;margin-top:5px}
 .nav-label{color:#63766b;font-size:10px;letter-spacing:2px;margin:25px 12px 12px}
-.nav-item{width:100%;padding:14px 13px;display:flex;align-items:center;gap:12px;color:#a9beb0;background:transparent;border:1px solid transparent;border-radius:11px;text-align:left;margin-bottom:5px;font-size:14px}
-.nav-item:hover,.nav-item.active{color:var(--green);background:rgba(0,255,114,.07);border-color:var(--border)}
-.sidebar-bottom{position:absolute;bottom:22px;left:17px;right:17px;padding:15px;border:1px solid var(--border);border-radius:13px;background:#0c1911}
-.sidebar-bottom strong{color:var(--green);font-size:12px}.sidebar-bottom p{font-size:11px;color:var(--muted);margin-top:7px}
+.nav-item{
+width:100%;padding:14px 13px;display:flex;align-items:center;gap:12px;
+color:#a9beb0;background:transparent;border:1px solid transparent;
+border-radius:11px;text-align:left;margin-bottom:5px;font-size:14px
+}
+.nav-item:hover,.nav-item.active{
+color:var(--green);background:rgba(0,255,114,.07);border-color:var(--border)
+}
+.sidebar-bottom{
+position:absolute;bottom:22px;left:17px;right:17px;padding:15px;
+border:1px solid var(--border);border-radius:13px;background:#0c1911
+}
+.sidebar-bottom strong{color:var(--green);font-size:12px}
+.sidebar-bottom p{font-size:11px;color:var(--muted);margin-top:7px;overflow-wrap:anywhere}
 .main{margin-left:245px;width:calc(100% - 245px);padding:25px 35px 50px;max-width:1600px}
 .topbar{display:flex;align-items:center;justify-content:space-between;gap:15px;margin-bottom:35px}
-.welcome h2{font-size:22px}.welcome p{font-size:12px;color:var(--muted);margin-top:6px}
+.welcome h2{font-size:22px}
+.welcome p{font-size:12px;color:var(--muted);margin-top:6px}
 .top-actions{display:flex;align-items:center;gap:12px}
 .status{border:1px solid var(--border);color:var(--green);padding:10px 13px;border-radius:30px;font-size:11px}
-.avatar{width:39px;height:39px;border-radius:50%;background:linear-gradient(135deg,#00ff72,#006d39);color:#001c0b;display:grid;place-items:center;font-weight:900}
-.account-button{border:1px solid var(--border);background:#102519;color:var(--green);border-radius:9px;padding:10px 13px;font-size:12px;font-weight:bold}
-.hero{position:relative;overflow:hidden;border:1px solid var(--border);border-radius:22px;padding:36px;background:radial-gradient(circle at 85% 40%,rgba(0,255,114,.18),transparent 30%),linear-gradient(120deg,#102419,#08110b);margin-bottom:25px}
-.hero:after{content:"";position:absolute;width:260px;height:260px;border:1px solid rgba(0,255,114,.15);border-radius:50%;right:8%;top:-60px;box-shadow:0 0 0 30px rgba(0,255,114,.025),0 0 0 65px rgba(0,255,114,.02)}
-.hero-content{position:relative;z-index:2;max-width:620px}.eyebrow{color:var(--green);font-size:10px;letter-spacing:3px;margin-bottom:18px}
-.hero h1{font-size:clamp(34px,5vw,58px);line-height:1.05;letter-spacing:-2px}.hero h1 span{color:var(--green)}
+.avatar{
+width:39px;height:39px;border-radius:50%;
+background:linear-gradient(135deg,#00ff72,#006d39);
+color:#001c0b;display:grid;place-items:center;font-weight:900
+}
+.account-button{
+border:1px solid var(--border);background:#102519;color:var(--green);
+border-radius:9px;padding:10px 13px;font-size:12px;font-weight:bold
+}
+.hero{
+position:relative;overflow:hidden;border:1px solid var(--border);
+border-radius:22px;padding:36px;
+background:radial-gradient(circle at 85% 40%,rgba(0,255,114,.18),transparent 30%),linear-gradient(120deg,#102419,#08110b);
+margin-bottom:25px
+}
+.hero:after{
+content:"";position:absolute;width:260px;height:260px;
+border:1px solid rgba(0,255,114,.15);border-radius:50%;
+right:8%;top:-60px;
+box-shadow:0 0 0 30px rgba(0,255,114,.025),0 0 0 65px rgba(0,255,114,.02)
+}
+.hero-content{position:relative;z-index:2;max-width:620px}
+.eyebrow{color:var(--green);font-size:10px;letter-spacing:3px;margin-bottom:18px}
+.hero h1{font-size:clamp(34px,5vw,58px);line-height:1.05;letter-spacing:-2px}
+.hero h1 span{color:var(--green)}
 .hero p{color:#a7baad;line-height:1.7;font-size:14px;margin:15px 0 24px;max-width:490px}
-.primary{background:var(--green);color:#00200c;border:0;border-radius:9px;padding:13px 20px;font-weight:900}.primary:hover{background:#7affae;box-shadow:0 0 22px #00ff7240}
+.primary{background:var(--green);color:#00200c;border:0;border-radius:9px;padding:13px 20px;font-weight:900}
+.primary:hover{background:#7affae;box-shadow:0 0 22px #00ff7240}
 .stats{display:grid;grid-template-columns:repeat(3,1fr);gap:15px;margin-bottom:35px}
 .stat{padding:21px;border:1px solid var(--border);border-radius:15px;background:linear-gradient(145deg,#101e16,#09110c)}
-.stat-head{color:var(--muted);font-size:12px}.stat-value{font-size:25px;font-weight:900;margin-top:14px}.stat-value.green{color:var(--green)}.stat-foot{color:#718779;font-size:10px;margin-top:9px}
+.stat-head{color:var(--muted);font-size:12px}
+.stat-value{font-size:25px;font-weight:900;margin-top:14px}
+.stat-value.green{color:var(--green)}
+.stat-foot{color:#718779;font-size:10px;margin-top:9px}
 .section-head{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:19px}
-.section-head h2{font-size:21px}.section-head p{font-size:12px;color:var(--muted);margin-top:6px}.section-head a{font-size:12px;color:var(--green)}
+.section-head h2{font-size:21px}
+.section-head p{font-size:12px;color:var(--muted);margin-top:6px}
+.section-head a{font-size:12px;color:var(--green)}
 .search-row{display:flex;gap:10px;margin-bottom:19px}
-.search-row input,.search-row select{background:#0b1710;border:1px solid var(--border);color:white;padding:13px;border-radius:9px;outline:none;min-width:0}
-.search-row input{flex:1}.search-row select{width:190px}
+.search-row input,.search-row select{
+background:#0b1710;border:1px solid var(--border);color:white;
+padding:13px;border-radius:9px;outline:none;min-width:0
+}
+.search-row input{flex:1}
+.search-row select{width:190px}
 .services{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:15px}
-.service{background:linear-gradient(145deg,#101e16,#09110c);border:1px solid var(--border);border-radius:16px;padding:19px;transition:.25s;position:relative;overflow:hidden}
+.service{
+background:linear-gradient(145deg,#101e16,#09110c);
+border:1px solid var(--border);border-radius:16px;padding:19px;
+transition:.25s;position:relative;overflow:hidden
+}
 .service:hover{transform:translateY(-4px);border-color:var(--green);box-shadow:0 10px 35px #00ff7212}
 .service-top{display:flex;justify-content:space-between;align-items:center;gap:8px}
 .service-icon{width:45px;height:45px;border-radius:12px;background:#173222;display:grid;place-items:center;font-size:23px}
-.available{font-size:9px;color:#9caa9f;border:1px solid #34473a;border-radius:20px;padding:5px 8px}.available.good{color:var(--green);border-color:var(--green)}
-.service h3{font-size:16px;margin-top:19px;overflow-wrap:anywhere}.service p{font-size:11px;color:var(--muted);margin-top:7px;min-height:28px;overflow-wrap:anywhere}
-.service-price{color:var(--green);font-weight:900;font-size:19px;margin:17px 0 5px}.service small{display:block;color:#82988a;font-size:10px;margin-bottom:14px}
-.service button{width:100%;border:1px solid var(--border);background:#102519;color:var(--green);border-radius:8px;padding:11px;font-weight:800}
+.available{font-size:9px;color:#9caa9f;border:1px solid #34473a;border-radius:20px;padding:5px 8px}
+.available.good{color:var(--green);border-color:var(--green)}
+.service h3{font-size:16px;margin-top:19px;overflow-wrap:anywhere}
+.service p{font-size:11px;color:var(--muted);margin-top:7px;min-height:28px;overflow-wrap:anywhere}
+.service-price{color:var(--green);font-weight:900;font-size:19px;margin:17px 0 5px}
+.service small{display:block;color:#82988a;font-size:10px;margin-bottom:14px}
+.service button{
+width:100%;border:1px solid var(--border);background:#102519;
+color:var(--green);border-radius:8px;padding:11px;font-weight:800
+}
 .service button:not(:disabled):hover{background:var(--green);color:#001b09}
-.info{margin-top:25px;border:1px solid var(--border);border-radius:13px;padding:17px;background:#0b1710;color:var(--muted);font-size:12px;line-height:1.7}.info strong{color:var(--green)}
-.page{display:none}.page.active{display:block}
-.empty{border:1px dashed #284532;border-radius:14px;padding:35px 15px;text-align:center;color:var(--muted);font-size:13px;grid-column:1/-1}
+.info{margin-top:25px;border:1px solid var(--border);border-radius:13px;padding:17px;background:#0b1710;color:var(--muted);font-size:12px;line-height:1.7}
+.info strong{color:var(--green)}
+.page{display:none}
+.page.active{display:block}
+.empty{border:1px dashed #284532;border-radius:14px;padding:35px 15px;text-align:center;color:var(--muted);font-size:13px;grid-column:1/-1;line-height:1.7;overflow-wrap:anywhere}
 .mobile-menu{display:none;background:transparent;color:var(--green);border:0;font-size:24px}
 .loading{padding:30px;text-align:center;color:var(--green);grid-column:1/-1}
 footer{border-top:1px solid var(--border);margin-top:45px;padding-top:22px;color:#687d70;font-size:11px;text-align:center}
-.modal{display:none;position:fixed;inset:0;z-index:100;background:rgba(0,0,0,.82);backdrop-filter:blur(8px);padding:18px;align-items:center;justify-content:center}.modal.open{display:flex}
-.modal-box{width:100%;max-width:520px;max-height:85vh;overflow:auto;background:#0b1510;border:1px solid var(--border);border-radius:18px;padding:22px;box-shadow:0 0 45px #00ff7210}
-.modal-head{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:8px}.modal-head h2{font-size:21px}
+.modal{
+display:none;position:fixed;inset:0;z-index:100;background:rgba(0,0,0,.82);
+backdrop-filter:blur(8px);padding:18px;align-items:center;justify-content:center
+}
+.modal.open{display:flex}
+.modal-box{
+width:100%;max-width:520px;max-height:85vh;overflow:auto;
+background:#0b1510;border:1px solid var(--border);border-radius:18px;
+padding:22px;box-shadow:0 0 45px #00ff7210
+}
+.modal-head{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:8px}
+.modal-head h2{font-size:21px}
 .modal-close{background:#14251a;color:var(--green);border:1px solid var(--border);border-radius:8px;width:36px;height:36px;font-size:20px}
 .modal-description{color:var(--muted);font-size:12px;line-height:1.6;margin-bottom:18px}
 .operator-list{display:grid;gap:10px}
 .operator-option{border:1px solid var(--border);background:#101e16;border-radius:12px;padding:14px}
 .operator-option-top{display:flex;justify-content:space-between;gap:10px;align-items:center}
-.operator-option strong{font-size:14px;overflow-wrap:anywhere}.operator-option .price{color:var(--green);font-weight:900;font-size:16px;white-space:nowrap}
+.operator-option strong{font-size:14px;overflow-wrap:anywhere}
+.operator-option .price{color:var(--green);font-weight:900;font-size:16px;white-space:nowrap}
 .operator-option p{font-size:11px;color:var(--muted);margin-top:8px}
 .operator-option button{width:100%;margin-top:12px;padding:11px;border:1px solid var(--border);border-radius:8px;background:#173222;color:var(--green);font-weight:800}
 .operator-option button:not(:disabled):hover{background:var(--green);color:#001b09}
 .modal-note{margin-top:15px;font-size:11px;color:#8ba497;line-height:1.6}
-.auth-form{display:grid;gap:12px}.auth-form label{font-size:12px;color:var(--muted)}
+.auth-form{display:grid;gap:12px}
+.auth-form label{font-size:12px;color:var(--muted)}
 .auth-form input{width:100%;margin-top:7px;padding:13px;border:1px solid var(--border);border-radius:9px;background:#07110b;color:white;outline:none}
 .auth-form input:focus{border-color:var(--green)}
 .auth-submit{width:100%;padding:13px;border:0;border-radius:9px;background:var(--green);color:#00200c;font-weight:900;margin-top:5px}
 .auth-switch{background:transparent;border:0;color:var(--green);padding:10px;font-size:12px}
 .auth-message{font-size:12px;line-height:1.6;color:var(--muted);margin-top:12px;overflow-wrap:anywhere}
-.auth-message.error{color:#ff8585}.auth-message.success{color:var(--green)}
+.auth-message.error{color:#ff8585}
+.auth-message.success{color:var(--green)}
 .account-email{font-size:12px;color:var(--muted);overflow-wrap:anywhere;margin:10px 0 18px}
 .secondary{width:100%;padding:12px;border:1px solid var(--border);border-radius:9px;background:#102519;color:var(--green);font-weight:bold}
 .profile-card,.order-card{border:1px solid var(--border);border-radius:14px;padding:18px;background:linear-gradient(145deg,#101e16,#09110c);margin-bottom:14px}
@@ -83,23 +163,47 @@ footer{border-top:1px solid var(--border);margin-top:45px;padding-top:22px;color
 .profile-line{font-size:12px;color:var(--muted);line-height:1.8;overflow-wrap:anywhere}
 .profile-line strong{color:var(--white)}
 .order-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin-top:12px}
-.order-field{font-size:11px;color:var(--muted);overflow-wrap:anywhere}.order-field strong{display:block;color:var(--white);font-size:13px;margin-top:4px}
+.order-field{font-size:11px;color:var(--muted);overflow-wrap:anywhere}
+.order-field strong{display:block;color:var(--white);font-size:13px;margin-top:4px}
 .order-status{display:inline-block;margin-top:10px;padding:6px 9px;border:1px solid var(--border);border-radius:20px;color:var(--green);font-size:10px}
 @media(max-width:1100px){.services{grid-template-columns:repeat(2,1fr)}}
 @media(max-width:700px){
-.sidebar{transform:translateX(-100%);transition:.25s;box-shadow:20px 0 50px #0008}.sidebar.open{transform:translateX(0)}
-.main{margin-left:0;width:100%;padding:18px 15px 35px}.mobile-menu{display:block}.topbar{margin-bottom:23px}
-.welcome h2{font-size:18px}.status{display:none}.hero{padding:27px 21px}.hero:after{right:-140px}
-.stats{gap:8px}.stat{padding:13px 10px}.stat-value{font-size:19px}.stat-head{font-size:10px}.stat-foot{font-size:9px}
-.services{gap:10px}.service{padding:13px}.service h3{font-size:14px}.service p{font-size:10px}.service-price{font-size:17px}
-.service-icon{width:38px;height:38px;font-size:20px}.available{font-size:8px;padding:4px}
-.search-row select{width:135px}.modal-box{padding:17px}.account-button{padding:9px;font-size:10px}
+.sidebar{transform:translateX(-100%);transition:.25s;box-shadow:20px 0 50px #0008}
+.sidebar.open{transform:translateX(0)}
+.main{margin-left:0;width:100%;padding:18px 15px 35px}
+.mobile-menu{display:block}
+.topbar{margin-bottom:23px}
+.welcome h2{font-size:18px}
+.status{display:none}
+.hero{padding:27px 21px}
+.hero:after{right:-140px}
+.stats{gap:8px}
+.stat{padding:13px 10px}
+.stat-value{font-size:19px}
+.stat-head{font-size:10px}
+.stat-foot{font-size:9px}
+.services{gap:10px}
+.service{padding:13px}
+.service h3{font-size:14px}
+.service p{font-size:10px}
+.service-price{font-size:17px}
+.service-icon{width:38px;height:38px;font-size:20px}
+.available{font-size:8px;padding:4px}
+.search-row select{width:135px}
+.modal-box{padding:17px}
+.account-button{padding:9px;font-size:10px}
 }
-@media(max-width:360px){.services{grid-template-columns:1fr}.stats{grid-template-columns:1fr}.order-grid{grid-template-columns:1fr}}
+@media(max-width:360px){
+.services{grid-template-columns:1fr}
+.stats{grid-template-columns:1fr}
+.order-grid{grid-template-columns:1fr}
+}
 </style>
 </head>
+
 <body>
 <div class="app">
+
 <aside class="sidebar" id="sidebar">
   <div class="brand">DZ <span>SMS</span><small>NEXT GENERATION</small></div>
   <div class="nav-label">MENU PRINCIPAL</div>
@@ -109,14 +213,20 @@ footer{border-top:1px solid var(--border);margin-top:45px;padding-top:22px;color
   <div class="nav-label">MINHA CONTA</div>
   <button class="nav-item" onclick="showPage('carteira',this)">◉ &nbsp; Carteira</button>
   <button class="nav-item" onclick="showPage('historico',this)">◷ &nbsp; Histórico</button>
-  <div class="sidebar-bottom"><strong>✦ DZ SMS SYSTEM</strong><p id="sidebarAccount">Entre para acessar sua conta</p></div>
+  <div class="sidebar-bottom">
+    <strong>✦ DZ SMS SYSTEM</strong>
+    <p id="sidebarAccount">Entre para acessar sua conta</p>
+  </div>
 </aside>
 
 <main class="main">
   <div class="topbar">
     <div style="display:flex;align-items:center;gap:12px">
       <button class="mobile-menu" onclick="toggleMenu()">☰</button>
-      <div class="welcome"><h2>Bem-vindo ao DZ SMS</h2><p>Seu centro de operações digitais.</p></div>
+      <div class="welcome">
+        <h2>Bem-vindo ao DZ SMS</h2>
+        <p>Seu centro de operações digitais.</p>
+      </div>
     </div>
     <div class="top-actions">
       <div class="status" id="systemStatus">● CONECTANDO...</div>
@@ -126,66 +236,122 @@ footer{border-top:1px solid var(--border);margin-top:45px;padding-top:22px;color
   </div>
 
   <section class="page active" id="inicio">
-    <div class="hero"><div class="hero-content">
-      <div class="eyebrow">✦ NEXT GENERATION PLATFORM</div>
-      <h1>O futuro da<br><span>conectividade.</span></h1>
-      <p>Explore serviços e números disponíveis em diversos países, com consulta automática à infraestrutura 5SIM.</p>
-      <button class="primary" onclick="showPage('catalogo')">EXPLORAR CATÁLOGO →</button>
-    </div></div>
-    <div class="stats">
-      <div class="stat"><div class="stat-head">PAÍSES DISPONÍVEIS</div><div class="stat-value green" id="countryCount">—</div><div class="stat-foot">Países recebidos da 5SIM</div></div>
-      <div class="stat"><div class="stat-head">SERVIÇOS DISPONÍVEIS</div><div class="stat-value" id="serviceCount">—</div><div class="stat-foot">Serviços diferentes com estoque</div></div>
-      <div class="stat"><div class="stat-head">NÚMEROS DISPONÍVEIS</div><div class="stat-value" id="stockCount">—</div><div class="stat-foot">Estoque informado pela 5SIM</div></div>
+    <div class="hero">
+      <div class="hero-content">
+        <div class="eyebrow">✦ NEXT GENERATION PLATFORM</div>
+        <h1>O futuro da<br><span>conectividade.</span></h1>
+        <p>Explore serviços e números disponíveis em diversos países, com consulta automática à infraestrutura 5SIM.</p>
+        <button class="primary" onclick="showPage('catalogo')">EXPLORAR CATÁLOGO →</button>
+      </div>
     </div>
-    <div class="section-head"><div><h2>Serviços em destaque</h2><p>Serviços com estoque no país selecionado.</p></div><a href="#" onclick="showPage('catalogo');return false">Ver todos →</a></div>
+
+    <div class="stats">
+      <div class="stat">
+        <div class="stat-head">PAÍSES DISPONÍVEIS</div>
+        <div class="stat-value green" id="countryCount">—</div>
+        <div class="stat-foot">Países recebidos da 5SIM</div>
+      </div>
+      <div class="stat">
+        <div class="stat-head">SERVIÇOS DISPONÍVEIS</div>
+        <div class="stat-value" id="serviceCount">—</div>
+        <div class="stat-foot">Serviços diferentes com estoque</div>
+      </div>
+      <div class="stat">
+        <div class="stat-head">NÚMEROS DISPONÍVEIS</div>
+        <div class="stat-value" id="stockCount">—</div>
+        <div class="stat-foot">Estoque informado pela 5SIM</div>
+      </div>
+    </div>
+
+    <div class="section-head">
+      <div><h2>Serviços em destaque</h2><p>Serviços com estoque no país selecionado.</p></div>
+      <a href="#" onclick="showPage('catalogo');return false">Ver todos →</a>
+    </div>
     <div class="services" id="featured"><div class="loading">Carregando catálogo...</div></div>
   </section>
 
   <section class="page" id="catalogo">
-    <div class="section-head"><div><h2>Catálogo de serviços</h2><p>Escolha um serviço para ver as operadoras disponíveis.</p></div></div>
-    <div class="search-row"><input id="search" placeholder="⌕ Pesquisar serviço ou operadora..." oninput="filterServices()"><select id="country" onchange="loadOffers()"><option value="">Carregando países...</option></select></div>
+    <div class="section-head">
+      <div><h2>Catálogo de serviços</h2><p>Escolha um serviço para ver as operadoras disponíveis.</p></div>
+    </div>
+    <div class="search-row">
+      <input id="search" placeholder="⌕ Pesquisar serviço ou operadora..." oninput="filterServices()">
+      <select id="country" onchange="loadOffers()"><option value="">Carregando países...</option></select>
+    </div>
     <div class="services" id="allServices"><div class="loading">Carregando ofertas...</div></div>
-    <div class="info"><strong>PREÇOS DZ SMS:</strong> WhatsApp com preço fixo configurado. Os demais serviços seguem o custo do fornecedor convertido para reais, mais a margem configurada. O estoque é consultado na 5SIM. A compra automática e os pagamentos ainda não estão ativados.</div>
+    <div class="info">
+      <strong>PREÇOS DZ SMS:</strong> WhatsApp com preço fixo configurado. Os demais serviços seguem o custo do fornecedor convertido para reais, mais a margem configurada. O estoque é consultado na 5SIM. A compra automática e os pagamentos ainda não estão ativados.
+    </div>
   </section>
 
   <section class="page" id="pedidos">
-    <div class="section-head"><div><h2>Meus pedidos</h2><p>Pedidos registrados na sua conta.</p></div></div>
+    <div class="section-head">
+      <div><h2>Meus pedidos</h2><p>Pedidos registrados na sua conta.</p></div>
+    </div>
     <div id="ordersContainer"><div class="loading">Carregando seus pedidos...</div></div>
   </section>
 
   <section class="page" id="carteira">
-    <div class="section-head"><div><h2>Minha carteira</h2><p>Seu saldo e movimentações.</p></div></div>
-    <div class="stat"><div class="stat-head">SALDO DISPONÍVEL</div><div class="stat-value green">R$ 0,00</div><div class="stat-foot">Sistema de pagamentos ainda não ativado.</div></div>
+    <div class="section-head">
+      <div><h2>Minha carteira</h2><p>Seu saldo e movimentações.</p></div>
+    </div>
+    <div class="stat">
+      <div class="stat-head">SALDO DISPONÍVEL</div>
+      <div class="stat-value green">R$ 0,00</div>
+      <div class="stat-foot">Sistema de pagamentos ainda não ativado.</div>
+    </div>
     <div class="info">A carteira será ativada após a implementação segura dos pagamentos.</div>
   </section>
 
   <section class="page" id="historico">
-    <div class="section-head"><div><h2>Histórico</h2><p>Suas atividades recentes.</p></div></div>
+    <div class="section-head">
+      <div><h2>Histórico</h2><p>Suas atividades recentes.</p></div>
+    </div>
     <div class="empty">◷<br><br>Nenhuma atividade registrada.</div>
   </section>
+
   <footer>© 2026 DZ SMS · NEXT GENERATION PLATFORM</footer>
 </main>
 </div>
 
+<!-- MODAL DE LOGIN E CADASTRO -->
 <div class="modal" id="authModal">
   <div class="modal-box">
-    <div class="modal-head"><h2 id="authTitle">Entrar na DZ SMS</h2><button class="modal-close" onclick="closeAuthModal()">×</button></div>
+    <div class="modal-head">
+      <h2 id="authTitle">Entrar na DZ SMS</h2>
+      <button class="modal-close" onclick="closeAuthModal()">×</button>
+    </div>
     <p class="modal-description" id="authDescription">Acesse sua conta para continuar.</p>
+
     <form class="auth-form" id="authForm" onsubmit="submitAuth(event)">
-      <div id="nameField" style="display:none"><label>Seu nome<input id="authName" type="text" autocomplete="name" placeholder="Digite seu nome"></label></div>
-      <label>E-mail<input id="authEmail" type="email" autocomplete="email" placeholder="seu@email.com" required></label>
-      <label>Senha<input id="authPassword" type="password" autocomplete="current-password" minlength="6" placeholder="Mínimo de 6 caracteres" required></label>
+      <div id="nameField" style="display:none">
+        <label>Seu nome
+          <input id="authName" type="text" autocomplete="name" placeholder="Digite seu nome">
+        </label>
+      </div>
+      <label>E-mail
+        <input id="authEmail" type="email" autocomplete="email" placeholder="seu@email.com" required>
+      </label>
+      <label>Senha
+        <input id="authPassword" type="password" autocomplete="current-password" minlength="6" placeholder="Mínimo de 6 caracteres" required>
+      </label>
       <button class="auth-submit" id="authSubmit" type="submit">ENTRAR</button>
     </form>
+
     <button class="auth-switch" id="authSwitch" onclick="toggleAuthMode()">Não tem uma conta? Cadastre-se</button>
     <div class="auth-message" id="authMessage"></div>
   </div>
 </div>
 
+<!-- MODAL DA CONTA -->
 <div class="modal" id="accountModal">
   <div class="modal-box">
-    <div class="modal-head"><h2>Minha conta</h2><button class="modal-close" onclick="closeAccountModal()">×</button></div>
+    <div class="modal-head">
+      <h2>Minha conta</h2>
+      <button class="modal-close" onclick="closeAccountModal()">×</button>
+    </div>
     <p class="modal-description">Informações da sua conta DZ SMS.</p>
+
     <div class="profile-card">
       <h3>MEU PERFIL</h3>
       <div class="profile-line" id="accountName">Nome: carregando...</div>
@@ -196,9 +362,13 @@ footer{border-top:1px solid var(--border);margin-top:45px;padding-top:22px;color
   </div>
 </div>
 
+<!-- MODAL DE SERVIÇO -->
 <div class="modal" id="serviceModal" onclick="closeModalOutside(event)">
   <div class="modal-box">
-    <div class="modal-head"><h2 id="modalTitle">Serviço</h2><button class="modal-close" onclick="closeServiceModal()">×</button></div>
+    <div class="modal-head">
+      <h2 id="modalTitle">Serviço</h2>
+      <button class="modal-close" onclick="closeServiceModal()">×</button>
+    </div>
     <p class="modal-description" id="modalDescription">Escolha uma das opções disponíveis.</p>
     <div class="operator-list" id="operatorList"></div>
     <div class="modal-note">Os preços e estoques são consultados na API DZ SMS. A compra automática ainda não está ativada.</div>
@@ -206,167 +376,349 @@ footer{border-top:1px solid var(--border);margin-top:45px;padding-top:22px;color
 </div>
 
 <script>
-const SUPABASE_URL="https://fgkrfyjettsoawokmiej.supabase.co";
-const SUPABASE_KEY="sb_publishable_75m-GHniv3vxlNkPsMdT3g_OOL3I5mz";
-const API="https://dz-sms-1.onrender.com";
-const supabaseClient=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
+"use strict";
 
-let currentUser=null;
-let currentProfile=null;
-let authMode="login";
-let countriesData={};
-let offersData=[];
-let productGroups=[];
-let currentCountry="brazil";
+/* CONFIGURAÇÕES */
+const SUPABASE_URL = "https://fgkrfyjettsoawokmiej.supabase.co";
+const SUPABASE_KEY = "sb_publishable_75m-GHniv3vxlNkPsMdT3g_OOL3I5mz";
+const API = "https://dz-sms-1.onrender.com";
 
-const icons={whatsapp:"🟢",telegram:"✈️",instagram:"📸",tiktok:"🎵",facebook:"🔵",google:"🌐",amazon:"📦",discord:"🎮",twitter:"𝕏",x:"𝕏",default:"⚡"};
+const supabaseClient = window.supabase.createClient(
+  SUPABASE_URL,
+  SUPABASE_KEY
+);
 
+let currentUser = null;
+let currentProfile = null;
+let authMode = "login";
+let countriesData = {};
+let offersData = [];
+let productGroups = [];
+let currentCountry = "brazil";
+
+const icons = {
+  whatsapp:"🟢",
+  telegram:"✈️",
+  instagram:"📸",
+  tiktok:"🎵",
+  facebook:"🔵",
+  google:"🌐",
+  amazon:"📦",
+  discord:"🎮",
+  twitter:"𝕏",
+  x:"𝕏",
+  default:"⚡"
+};
+
+/* FUNÇÕES AUXILIARES */
 function escapeHTML(value){
-  return String(value??"").replace(/[&<>"']/g,char=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[char]));
+  return String(value ?? "").replace(/[&<>"']/g, char => ({
+    "&":"&amp;",
+    "<":"&lt;",
+    ">":"&gt;",
+    '"':"&quot;",
+    "'":"&#39;"
+  }[char]));
 }
-function iconFor(name){return icons[String(name).toLowerCase()]||icons.default}
-function formatNumber(value){return Number(value||0).toLocaleString("pt-BR")}
+
+function iconFor(name){
+  return icons[String(name).toLowerCase()] || icons.default;
+}
+
+function formatNumber(value){
+  return Number(value || 0).toLocaleString("pt-BR");
+}
+
 function formatBRL(value){
-  const number=Number(value);
-  if(!Number.isFinite(number))return "Preço indisponível";
-  return number.toLocaleString("pt-BR",{style:"currency",currency:"BRL"});
+  const number = Number(value);
+  if(!Number.isFinite(number)) return "Preço indisponível";
+
+  return number.toLocaleString("pt-BR",{
+    style:"currency",
+    currency:"BRL"
+  });
 }
+
 function formatDate(value){
-  if(!value)return "Não informado";
-  const date=new Date(value);
-  if(Number.isNaN(date.getTime()))return "Não informado";
+  if(!value) return "Não informado";
+
+  const date = new Date(value);
+  if(Number.isNaN(date.getTime())) return "Não informado";
+
   return date.toLocaleString("pt-BR");
 }
 
 /* AUTENTICAÇÃO */
-function openAuthModal(mode="login"){
-  authMode=mode;updateAuthModal();
+function openAuthModal(mode = "login"){
+  authMode = mode;
+  updateAuthModal();
   document.getElementById("authModal").classList.add("open");
 }
+
 function closeAuthModal(){
   document.getElementById("authModal").classList.remove("open");
-  document.getElementById("authMessage").textContent="";
+  document.getElementById("authMessage").textContent = "";
 }
-function toggleAuthMode(){authMode=authMode==="login"?"signup":"login";updateAuthModal()}
+
+function toggleAuthMode(){
+  authMode = authMode === "login" ? "signup" : "login";
+  updateAuthModal();
+}
+
 function updateAuthModal(){
-  const signup=authMode==="signup";
-  document.getElementById("authTitle").textContent=signup?"Criar minha conta":"Entrar na DZ SMS";
-  document.getElementById("authDescription").textContent=signup?"Cadastre-se para ter acesso à sua área de cliente.":"Acesse sua conta para continuar.";
-  document.getElementById("nameField").style.display=signup?"block":"none";
-  document.getElementById("authName").required=signup;
-  document.getElementById("authPassword").autocomplete=signup?"new-password":"current-password";
-  document.getElementById("authSubmit").textContent=signup?"CRIAR CONTA":"ENTRAR";
-  document.getElementById("authSwitch").textContent=signup?"Já tem uma conta? Entrar":"Não tem uma conta? Cadastre-se";
-  document.getElementById("authMessage").textContent="";
+  const signup = authMode === "signup";
+
+  document.getElementById("authTitle").textContent =
+    signup ? "Criar minha conta" : "Entrar na DZ SMS";
+
+  document.getElementById("authDescription").textContent =
+    signup
+      ? "Cadastre-se para ter acesso à sua área de cliente."
+      : "Acesse sua conta para continuar.";
+
+  document.getElementById("nameField").style.display =
+    signup ? "block" : "none";
+
+  document.getElementById("authName").required = signup;
+
+  document.getElementById("authPassword").autocomplete =
+    signup ? "new-password" : "current-password";
+
+  document.getElementById("authSubmit").textContent =
+    signup ? "CRIAR CONTA" : "ENTRAR";
+
+  document.getElementById("authSwitch").textContent =
+    signup ? "Já tem uma conta? Entrar" : "Não tem uma conta? Cadastre-se";
+
+  document.getElementById("authMessage").textContent = "";
 }
-function setAuthMessage(message,type=""){
-  const element=document.getElementById("authMessage");
-  element.textContent=message;element.className="auth-message "+type;
+
+function setAuthMessage(message,type = ""){
+  const element = document.getElementById("authMessage");
+  element.textContent = message;
+  element.className = "auth-message " + type;
 }
+
 async function submitAuth(event){
   event.preventDefault();
-  const email=document.getElementById("authEmail").value.trim();
-  const password=document.getElementById("authPassword").value;
-  const name=document.getElementById("authName").value.trim();
-  const button=document.getElementById("authSubmit");
-  if(password.length<6){setAuthMessage("A senha precisa ter pelo menos 6 caracteres.","error");return}
-  if(authMode==="signup"&&!name){setAuthMessage("Digite seu nome para continuar.","error");return}
-  button.disabled=true;button.textContent="AGUARDE...";
+
+  const email = document.getElementById("authEmail").value.trim();
+  const password = document.getElementById("authPassword").value;
+  const name = document.getElementById("authName").value.trim();
+  const button = document.getElementById("authSubmit");
+
+  if(password.length < 6){
+    setAuthMessage("A senha precisa ter pelo menos 6 caracteres.","error");
+    return;
+  }
+
+  if(authMode === "signup" && !name){
+    setAuthMessage("Digite seu nome para continuar.","error");
+    return;
+  }
+
+  button.disabled = true;
+  button.textContent = "AGUARDE...";
+
   try{
-    if(authMode==="signup"){
-      const {data,error}=await supabaseClient.auth.signUp({
-        email,password,
-        options:{data:{nome:name},emailRedirectTo:window.location.origin+window.location.pathname}
+    if(authMode === "signup"){
+      const {data,error} = await supabaseClient.auth.signUp({
+        email,
+        password,
+        options:{
+          data:{nome:name},
+          emailRedirectTo:window.location.origin + window.location.pathname
+        }
       });
-      if(error)throw error;
+
+      if(error) throw error;
+
       if(data.session){
         setAuthMessage("Cadastro realizado! Sua conta está conectada.","success");
         setTimeout(closeAuthModal,1000);
       }else{
-        setAuthMessage("Cadastro iniciado! Verifique seu e-mail e confirme o endereço antes de entrar.","success");
+        setAuthMessage(
+          "Cadastro iniciado! Verifique seu e-mail e confirme o endereço antes de entrar.",
+          "success"
+        );
       }
     }else{
-      const {error}=await supabaseClient.auth.signInWithPassword({email,password});
-      if(error)throw error;
+      const {error} = await supabaseClient.auth.signInWithPassword({
+        email,
+        password
+      });
+
+      if(error) throw error;
+
       setAuthMessage("Login realizado com sucesso!","success");
       setTimeout(closeAuthModal,700);
     }
   }catch(error){
-    setAuthMessage(error.message||"Não foi possível concluir a operação.","error");
+    setAuthMessage(error.message || "Não foi possível concluir a operação.","error");
   }finally{
-    button.disabled=false;button.textContent=authMode==="signup"?"CRIAR CONTA":"ENTRAR";
+    button.disabled = false;
+    button.textContent = authMode === "signup" ? "CRIAR CONTA" : "ENTRAR";
   }
 }
 
 function updateAccountUI(user){
-  currentUser=user||null;
-  const button=document.getElementById("accountButton");
-  const avatar=document.getElementById("avatar");
-  const sidebar=document.getElementById("sidebarAccount");
+  currentUser = user || null;
+
+  const button = document.getElementById("accountButton");
+  const avatar = document.getElementById("avatar");
+  const sidebar = document.getElementById("sidebarAccount");
+
   if(user){
-    const name=user.user_metadata?.nome||user.email?.split("@")[0]||"Cliente";
-    button.textContent="MINHA CONTA";button.onclick=openAccount;
-    avatar.textContent=name.slice(0,2).toUpperCase();
-    sidebar.textContent="Conectado: "+name;
+    const name =
+      user.user_metadata?.nome ||
+      user.email?.split("@")[0] ||
+      "Cliente";
+
+    button.textContent = "MINHA CONTA";
+    button.onclick = openAccount;
+    avatar.textContent = name.slice(0,2).toUpperCase();
+    sidebar.textContent = "Conectado: " + name;
   }else{
-    currentProfile=null;
-    button.textContent="ENTRAR / CADASTRAR";
-    button.onclick=()=>openAuthModal("login");
-    avatar.textContent="DZ";sidebar.textContent="Entre para acessar sua conta";
-    document.getElementById("accountName").textContent="Nome: —";
-    document.getElementById("accountEmail").textContent="E-mail: —";
-    document.getElementById("accountCreated").textContent="Cadastro: —";
-    document.getElementById("ordersContainer").innerHTML='<div class="empty">Entre na sua conta para consultar seus pedidos.</div>';
+    currentProfile = null;
+
+    button.textContent = "ENTRAR / CADASTRAR";
+    button.onclick = () => openAuthModal("login");
+
+    avatar.textContent = "DZ";
+    sidebar.textContent = "Entre para acessar sua conta";
+
+    document.getElementById("accountName").textContent = "Nome: —";
+    document.getElementById("accountEmail").textContent = "E-mail: —";
+    document.getElementById("accountCreated").textContent = "Cadastro: —";
+
+    document.getElementById("ordersContainer").innerHTML =
+      '<div class="empty">Entre na sua conta para consultar seus pedidos.</div>';
   }
 }
+
+/* SESSÃO */
 async function loadSession(){
-  const {data,error}=await supabaseClient.auth.getSession();
-  if(error)console.error("Erro ao verificar sessão:",error);
-  const user=data?.session?.user||null;
-  updateAccountUI(user);
-  if(user)await loadCustomerData(user);
+  try{
+    const {data,error} = await supabaseClient.auth.getSession();
+
+    if(error) throw error;
+
+    const user = data?.session?.user || null;
+
+    updateAccountUI(user);
+
+    if(user) await loadCustomerData(user);
+  }catch(error){
+    console.error("Erro ao verificar sessão:",error);
+  }
 }
+
 supabaseClient.auth.onAuthStateChange((event,session)=>{
-  const user=session?.user||null;
+  const user = session?.user || null;
+
   updateAccountUI(user);
+
   if(user){
-    // Aguarda o callback de autenticação terminar antes de consultar as tabelas.
-    setTimeout(()=>{if(currentUser?.id===user.id)loadCustomerData(user)},0);
+    setTimeout(()=>{
+      if(currentUser?.id === user.id){
+        loadCustomerData(user);
+      }
+    },0);
   }
 });
 
-async function loadCustomerData(user){
-  if(!user||currentUser?.id!==user.id)return;
-  await Promise.all([loadProfile(user),loadOrders(user)]);
+/* COMUNICAÇÃO AUTENTICADA COM O RENDER */
+async function apiCustomerGet(path){
+  const {data,error} = await supabaseClient.auth.getSession();
+
+  if(error) throw error;
+
+  const session = data?.session;
+
+  if(!session?.access_token){
+    throw new Error("Sua sessão expirou. Entre novamente.");
+  }
+
+  const response = await fetch(API + path,{
+    method:"GET",
+    headers:{
+      "Authorization":"Bearer " + session.access_token,
+      "Accept":"application/json"
+    }
+  });
+
+  const result = await response.json().catch(()=>({}));
+
+  if(!response.ok){
+    throw new Error(
+      result.detail || "Não foi possível consultar o servidor."
+    );
+  }
+
+  return result;
 }
+
+/* DADOS DO CLIENTE */
+async function loadCustomerData(user){
+  if(!user || currentUser?.id !== user.id) return;
+
+  await Promise.all([
+    loadProfile(user),
+    loadOrders(user)
+  ]);
+}
+
+/* PERFIL: CONSULTA PELO BACKEND */
 async function loadProfile(user){
-  const nameElement=document.getElementById("accountName");
-  const emailElement=document.getElementById("accountEmail");
-  const createdElement=document.getElementById("accountCreated");
-  nameElement.textContent="Nome: consultando...";
-  emailElement.textContent="E-mail: "+(user.email||"—");
-  createdElement.textContent="Cadastro: consultando...";
+  const nameElement = document.getElementById("accountName");
+  const emailElement = document.getElementById("accountEmail");
+  const createdElement = document.getElementById("accountCreated");
+
+  nameElement.textContent = "Nome: consultando...";
+  emailElement.textContent = "E-mail: " + (user.email || "—");
+  createdElement.textContent = "Cadastro: consultando...";
+
   try{
-    const {data,error}=await supabaseClient
-      .from("perfis")
-      .select("nome,criado_em")
-      .eq("id",user.id)
-      .maybeSingle();
-    if(error)throw error;
-    currentProfile=data||null;
-    const name=data?.nome||user.user_metadata?.nome||user.email?.split("@")[0]||"Cliente";
-    nameElement.textContent="Nome: "+name;
-    createdElement.textContent="Cadastro: "+formatDate(data?.criado_em||user.created_at);
-    document.getElementById("sidebarAccount").textContent="Conectado: "+name;
-    document.getElementById("avatar").textContent=name.slice(0,2).toUpperCase();
+    const result = await apiCustomerGet("/api/cliente/perfil");
+
+    if(currentUser?.id !== user.id) return;
+
+    const profile = result.perfil || result.data || result;
+
+    currentProfile = profile;
+
+    const name =
+      profile.nome ||
+      user.user_metadata?.nome ||
+      user.email?.split("@")[0] ||
+      "Cliente";
+
+    nameElement.textContent = "Nome: " + name;
+    emailElement.textContent = "E-mail: " + (user.email || "—");
+
+    createdElement.textContent =
+      "Cadastro: " + formatDate(profile.criado_em || user.created_at);
+
+    document.getElementById("sidebarAccount").textContent =
+      "Conectado: " + name;
+
+    document.getElementById("avatar").textContent =
+      name.slice(0,2).toUpperCase();
+
   }catch(error){
     console.error("Erro ao carregar perfil:",error);
-    nameElement.textContent="Nome: "+(user.user_metadata?.nome||"Não disponível");
-    createdElement.textContent="Não foi possível consultar os dados do perfil.";
+
+    nameElement.textContent =
+      "Nome: " + (user.user_metadata?.nome || "Não disponível");
+
+    createdElement.textContent =
+      "Não foi possível consultar o perfil: " + error.message;
   }
 }
+
+/* PEDIDOS */
 function statusLabel(status){
-  const labels={
+  const labels = {
     aguardando_pagamento:"Aguardando pagamento",
     aguardando:"Aguardando",
     pending:"Pendente",
@@ -378,216 +730,538 @@ function statusLabel(status){
     expired:"Expirado",
     refunded:"Reembolsado"
   };
-  return labels[String(status||"").toLowerCase()]||String(status||"Não informado").replaceAll("_"," ");
+
+  return labels[String(status || "").toLowerCase()] ||
+    String(status || "Não informado").replaceAll("_"," ");
 }
+
+/* PEDIDOS: CONSULTA PELO BACKEND */
 async function loadOrders(user){
-  const container=document.getElementById("ordersContainer");
-  container.innerHTML='<div class="loading">Consultando seus pedidos...</div>';
+  const container = document.getElementById("ordersContainer");
+
+  container.innerHTML =
+    '<div class="loading">Consultando seus pedidos...</div>';
+
   try{
-    const {data,error}=await supabaseClient
-      .from("pedidos")
-      .select("id,pais,produto,operador,numero,status,preco_brl,criado_em")
-      .order("criado_em",{ascending:false});
-    if(error)throw error;
-    if(currentUser?.id!==user.id)return;
-    const orders=data||[];
+    const result = await apiCustomerGet("/api/cliente/pedidos");
+
+    if(currentUser?.id !== user.id) return;
+
+    const orders = Array.isArray(result)
+      ? result
+      : result.pedidos || result.data || [];
+
     if(!orders.length){
-      container.innerHTML='<div class="empty">▤<br><br>Você ainda não possui pedidos.<br>Quando houver pedidos registrados, eles aparecerão aqui.</div>';
+      container.innerHTML = `
+        <div class="empty">
+          ▤<br><br>
+          Você ainda não possui pedidos.<br>
+          Quando houver pedidos registrados, eles aparecerão aqui.
+        </div>
+      `;
       return;
     }
-    container.innerHTML=orders.map(order=>`
+
+    container.innerHTML = orders.map(order => `
       <article class="order-card">
         <h3>Pedido #${escapeHTML(String(order.id).slice(0,8))}</h3>
+
         <div class="order-grid">
-          <div class="order-field">SERVIÇO<strong>${escapeHTML(order.produto||"—")}</strong></div>
-          <div class="order-field">PAÍS<strong>${escapeHTML(order.pais||"—")}</strong></div>
-          <div class="order-field">OPERADORA<strong>${escapeHTML(order.operador||"—")}</strong></div>
-          <div class="order-field">NÚMERO<strong>${escapeHTML(order.numero||"Ainda não atribuído")}</strong></div>
-          <div class="order-field">VALOR<strong>${formatBRL(order.preco_brl)}</strong></div>
-          <div class="order-field">DATA<strong>${formatDate(order.criado_em)}</strong></div>
+          <div class="order-field">
+            SERVIÇO
+            <strong>${escapeHTML(order.produto || "—")}</strong>
+          </div>
+
+          <div class="order-field">
+            PAÍS
+            <strong>${escapeHTML(order.pais || "—")}</strong>
+          </div>
+
+          <div class="order-field">
+            OPERADORA
+            <strong>${escapeHTML(order.operador || "—")}</strong>
+          </div>
+
+          <div class="order-field">
+            NÚMERO
+            <strong>${escapeHTML(order.numero || "Ainda não atribuído")}</strong>
+          </div>
+
+          <div class="order-field">
+            VALOR
+            <strong>${formatBRL(order.preco_brl)}</strong>
+          </div>
+
+          <div class="order-field">
+            DATA
+            <strong>${formatDate(order.criado_em)}</strong>
+          </div>
         </div>
-        <span class="order-status">${escapeHTML(statusLabel(order.status))}</span>
+
+        <span class="order-status">
+          ${escapeHTML(statusLabel(order.status))}
+        </span>
       </article>
     `).join("");
+
   }catch(error){
     console.error("Erro ao carregar pedidos:",error);
-    container.innerHTML='<div class="empty">Não foi possível carregar seus pedidos.<br><br>'+escapeHTML(error.message||"Verifique as permissões da tabela pedidos.")+'</div>';
+
+    container.innerHTML = `
+      <div class="empty">
+        Não foi possível carregar seus pedidos.<br><br>
+        ${escapeHTML(error.message || "Erro na consulta.")}
+      </div>
+    `;
   }
 }
+
+/* CONTA E LOGOUT */
 function openAccount(){
-  if(!currentUser){openAuthModal("login");return}
+  if(!currentUser){
+    openAuthModal("login");
+    return;
+  }
+
   document.getElementById("accountModal").classList.add("open");
 }
-function closeAccountModal(){document.getElementById("accountModal").classList.remove("open")}
-async function logout(){
-  const {error}=await supabaseClient.auth.signOut();
-  if(error){alert("Não foi possível sair: "+error.message);return}
-  closeAccountModal();updateAccountUI(null);alert("Você saiu da sua conta.");
+
+function closeAccountModal(){
+  document.getElementById("accountModal").classList.remove("open");
 }
+
+async function logout(){
+  const {error} = await supabaseClient.auth.signOut();
+
+  if(error){
+    alert("Não foi possível sair: " + error.message);
+    return;
+  }
+
+  closeAccountModal();
+  updateAccountUI(null);
+  alert("Você saiu da sua conta.");
+}
+
 function requireLogin(){
-  if(currentUser)return true;
+  if(currentUser) return true;
+
   openAuthModal("login");
   setAuthMessage("Entre ou crie uma conta para acessar esta área.","error");
+
   return false;
 }
 
-/* API DZ SMS */
+/* API PÚBLICA DZ SMS */
 async function apiGet(path){
-  const response=await fetch(API+path);
+  const response = await fetch(API + path);
+
   if(!response.ok){
-    let message="Erro ao consultar o servidor DZ SMS.";
-    try{const data=await response.json();message=data.detail||message}catch(e){}
+    let message = "Erro ao consultar o servidor DZ SMS.";
+
+    try{
+      const data = await response.json();
+      message = data.detail || message;
+    }catch(error){}
+
     throw new Error(message);
   }
+
   return response.json();
 }
+
 async function checkStatus(){
   try{
-    const data=await apiGet("/api/status");
-    document.getElementById("systemStatus").textContent=data.integracao_configurada?"● 5SIM CONECTADA":"● API NÃO CONFIGURADA";
-  }catch(error){document.getElementById("systemStatus").textContent="● SERVIDOR INDISPONÍVEL"}
+    const data = await apiGet("/api/status");
+
+    document.getElementById("systemStatus").textContent =
+      data.integracao_configurada
+        ? "● 5SIM CONECTADA"
+        : "● API NÃO CONFIGURADA";
+
+  }catch(error){
+    document.getElementById("systemStatus").textContent =
+      "● SERVIDOR INDISPONÍVEL";
+  }
 }
+
+/* PAÍSES */
 async function loadCountries(){
-  const select=document.getElementById("country");
-  select.innerHTML='<option value="">Carregando países...</option>';
+  const select = document.getElementById("country");
+
+  select.innerHTML = '<option value="">Carregando países...</option>';
+
   try{
-    countriesData=await apiGet("/api/paises");
-    const entries=Object.entries(countriesData||{});
-    if(!entries.length)throw new Error("A 5SIM não retornou países.");
-    document.getElementById("countryCount").textContent=formatNumber(entries.length);
-    entries.sort((a,b)=>(a[1].text_en||a[0]).localeCompare(b[1].text_en||b[0]));
-    select.innerHTML=entries.map(([code,data])=>{
-      const label=code==="brazil"?"Brasil":(data.text_en||code);
+    countriesData = await apiGet("/api/paises");
+
+    const entries = Object.entries(countriesData || {});
+
+    if(!entries.length){
+      throw new Error("A 5SIM não retornou países.");
+    }
+
+    document.getElementById("countryCount").textContent =
+      formatNumber(entries.length);
+
+    entries.sort((a,b)=>
+      (a[1].text_en || a[0]).localeCompare(b[1].text_en || b[0])
+    );
+
+    select.innerHTML = entries.map(([code,data])=>{
+      const label = code === "brazil" ? "Brasil" : (data.text_en || code);
+
       return `<option value="${escapeHTML(code)}">${escapeHTML(label)}</option>`;
     }).join("");
-    const brazilExists=entries.some(([code])=>code==="brazil");
-    currentCountry=brazilExists?"brazil":entries[0][0];
-    select.value=currentCountry;
+
+    const brazilExists = entries.some(([code])=>code === "brazil");
+
+    currentCountry = brazilExists ? "brazil" : entries[0][0];
+
+    select.value = currentCountry;
+
     await loadOffers();
+
   }catch(error){
-    select.innerHTML='<option value="">Erro ao carregar países</option>';
+    select.innerHTML = '<option value="">Erro ao carregar países</option>';
     showError(error.message);
   }
 }
+
+/* AGRUPAMENTO DE PRODUTOS */
 function groupProducts(items){
-  const groups=new Map();
+  const groups = new Map();
+
   items.forEach((item,index)=>{
-    const key=String(item.product).trim().toLowerCase();
-    if(!groups.has(key))groups.set(key,{name:item.product,options:[]});
-    groups.get(key).options.push({...item,originalIndex:index});
+    const key = String(item.product).trim().toLowerCase();
+
+    if(!groups.has(key)){
+      groups.set(key,{
+        name:item.product,
+        options:[]
+      });
+    }
+
+    groups.get(key).options.push({
+      ...item,
+      originalIndex:index
+    });
   });
+
   return Array.from(groups.values()).map(group=>{
-    const available=group.options.filter(option=>option.count>0);
-    const prices=available.filter(option=>option.salePrice!==null&&option.salePrice!==undefined&&option.salePrice!==""&&Number.isFinite(Number(option.salePrice))).map(option=>Number(option.salePrice));
-    const totalStock=group.options.reduce((sum,option)=>sum+option.count,0);
-    return {name:group.name,options:group.options,availableCount:available.length,totalStock,lowestPrice:prices.length?Math.min(...prices):null};
+    const available = group.options.filter(option=>option.count > 0);
+
+    const prices = available
+      .filter(option =>
+        option.salePrice !== null &&
+        option.salePrice !== undefined &&
+        option.salePrice !== "" &&
+        Number.isFinite(Number(option.salePrice))
+      )
+      .map(option=>Number(option.salePrice));
+
+    const totalStock = group.options.reduce(
+      (sum,option)=>sum + option.count,0
+    );
+
+    return {
+      name:group.name,
+      options:group.options,
+      availableCount:available.length,
+      totalStock,
+      lowestPrice:prices.length ? Math.min(...prices) : null
+    };
   });
 }
+
+/* OFERTAS */
 async function loadOffers(){
-  const select=document.getElementById("country");
-  const country=select.value||currentCountry;
-  if(!country)return;
-  currentCountry=country;
-  document.getElementById("allServices").innerHTML='<div class="loading">Consultando preços e ofertas...</div>';
-  document.getElementById("featured").innerHTML='<div class="loading">Atualizando destaques...</div>';
+  const select = document.getElementById("country");
+  const country = select.value || currentCountry;
+
+  if(!country) return;
+
+  currentCountry = country;
+
+  document.getElementById("allServices").innerHTML =
+    '<div class="loading">Consultando preços e ofertas...</div>';
+
+  document.getElementById("featured").innerHTML =
+    '<div class="loading">Atualizando destaques...</div>';
+
   try{
-    const data=await apiGet("/api/ofertas-venda?pais="+encodeURIComponent(country));
-    offersData=[];
-    const countryOffers=data[country]||{};
+    const data = await apiGet(
+      "/api/ofertas-venda?pais=" + encodeURIComponent(country)
+    );
+
+    offersData = [];
+
+    const countryOffers = data[country] || {};
+
     Object.entries(countryOffers).forEach(([product,operators])=>{
-      Object.entries(operators||{}).forEach(([operator,details])=>{
-        offersData.push({product,operator,cost:details.cost,salePrice:details.sale_price_brl,currency:details.currency||"BRL",count:Number(details.count||0),rate:details.rate});
+      Object.entries(operators || {}).forEach(([operator,details])=>{
+        offersData.push({
+          product,
+          operator,
+          cost:details.cost,
+          salePrice:details.sale_price_brl,
+          currency:details.currency || "BRL",
+          count:Number(details.count || 0),
+          rate:details.rate
+        });
       });
     });
-    productGroups=groupProducts(offersData);
+
+    productGroups = groupProducts(offersData);
+
     productGroups.sort((a,b)=>{
-      if((b.availableCount>0)!==(a.availableCount>0))return b.availableCount>0?1:-1;
+      if((b.availableCount > 0) !== (a.availableCount > 0)){
+        return b.availableCount > 0 ? 1 : -1;
+      }
+
       return a.name.localeCompare(b.name);
     });
-    const totalStock=offersData.reduce((sum,item)=>sum+item.count,0);
-    const availableServices=productGroups.filter(group=>group.availableCount>0).length;
-    document.getElementById("serviceCount").textContent=formatNumber(availableServices);
-    document.getElementById("stockCount").textContent=formatNumber(totalStock);
+
+    const totalStock = offersData.reduce(
+      (sum,item)=>sum + item.count,0
+    );
+
+    const availableServices = productGroups.filter(
+      group=>group.availableCount > 0
+    ).length;
+
+    document.getElementById("serviceCount").textContent =
+      formatNumber(availableServices);
+
+    document.getElementById("stockCount").textContent =
+      formatNumber(totalStock);
+
     renderOffers();
+
   }catch(error){
-    offersData=[];productGroups=[];
-    document.getElementById("serviceCount").textContent="0";
-    document.getElementById("stockCount").textContent="0";
+    offersData = [];
+    productGroups = [];
+
+    document.getElementById("serviceCount").textContent = "0";
+    document.getElementById("stockCount").textContent = "0";
+
     showError(error.message);
   }
 }
+
+/* CARTÕES DO CATÁLOGO */
 function card(group,index){
-  const available=group.availableCount>0;
-  const priceText=group.lowestPrice!==null?"A partir de "+formatBRL(group.lowestPrice):"Preço indisponível";
-  return `<article class="service">
-    <div class="service-top"><div class="service-icon">${iconFor(group.name)}</div><span class="available ${available?"good":""}">${available?"DISPONÍVEL":"SEM ESTOQUE"}</span></div>
-    <h3>${escapeHTML(group.name)}</h3>
-    <p>${formatNumber(group.availableCount)} opção(ões) de operadora disponível(is)</p>
-    <div class="service-price">${priceText}</div><small>Preço final DZ SMS</small>
-    <p>Estoque total: ${formatNumber(group.totalStock)} número(s)</p>
-    <button ${available?"":"disabled"} onclick="openService(${index})">${available?"VER OPÇÕES":"SEM ESTOQUE"}</button>
-  </article>`;
+  const available = group.availableCount > 0;
+
+  const priceText = group.lowestPrice !== null
+    ? "A partir de " + formatBRL(group.lowestPrice)
+    : "Preço indisponível";
+
+  return `
+    <article class="service">
+      <div class="service-top">
+        <div class="service-icon">${iconFor(group.name)}</div>
+        <span class="available ${available ? "good" : ""}">
+          ${available ? "DISPONÍVEL" : "SEM ESTOQUE"}
+        </span>
+      </div>
+
+      <h3>${escapeHTML(group.name)}</h3>
+
+      <p>${formatNumber(group.availableCount)} opção(ões) de operadora disponível(is)</p>
+
+      <div class="service-price">${priceText}</div>
+      <small>Preço final DZ SMS</small>
+
+      <p>Estoque total: ${formatNumber(group.totalStock)} número(s)</p>
+
+      <button
+        ${available ? "" : "disabled"}
+        onclick="openService(${index})">
+        ${available ? "VER OPÇÕES" : "SEM ESTOQUE"}
+      </button>
+    </article>
+  `;
 }
+
 function renderOffers(){
-  const available=productGroups.map((item,index)=>({item,index})).filter(entry=>entry.item.availableCount>0);
-  document.getElementById("featured").innerHTML=available.length?available.slice(0,4).map(entry=>card(entry.item,entry.index)).join(""):'<div class="empty">Nenhum serviço com estoque neste país.</div>';
+  const available = productGroups
+    .map((item,index)=>({item,index}))
+    .filter(entry=>entry.item.availableCount > 0);
+
+  document.getElementById("featured").innerHTML =
+    available.length
+      ? available.slice(0,4).map(entry=>card(entry.item,entry.index)).join("")
+      : '<div class="empty">Nenhum serviço com estoque neste país.</div>';
+
   filterServices();
 }
+
 function filterServices(){
-  const query=document.getElementById("search").value.toLowerCase().trim();
-  const filtered=productGroups.map((item,index)=>({item,index})).filter(entry=>entry.item.name.toLowerCase().includes(query)||entry.item.options.some(option=>option.operator.toLowerCase().includes(query)));
-  document.getElementById("allServices").innerHTML=filtered.length?filtered.map(entry=>card(entry.item,entry.index)).join(""):'<div class="empty">Nenhum serviço encontrado.</div>';
+  const query = document.getElementById("search").value.toLowerCase().trim();
+
+  const filtered = productGroups
+    .map((item,index)=>({item,index}))
+    .filter(entry =>
+      entry.item.name.toLowerCase().includes(query) ||
+      entry.item.options.some(option =>
+        option.operator.toLowerCase().includes(query)
+      )
+    );
+
+  document.getElementById("allServices").innerHTML =
+    filtered.length
+      ? filtered.map(entry=>card(entry.item,entry.index)).join("")
+      : '<div class="empty">Nenhum serviço encontrado.</div>';
 }
+
+/* MODAL DE OPERADORAS */
 function openService(index){
-  const group=productGroups[index];if(!group)return;
-  document.getElementById("modalTitle").textContent=group.name;
-  document.getElementById("modalDescription").textContent="Escolha uma das opções disponíveis para "+group.name+". Os preços e estoques são atualizados pela 5SIM.";
-  const sortedOptions=[...group.options].sort((a,b)=>{
-    if((b.count>0)!==(a.count>0))return b.count>0?1:-1;
+  const group = productGroups[index];
+
+  if(!group) return;
+
+  document.getElementById("modalTitle").textContent = group.name;
+
+  document.getElementById("modalDescription").textContent =
+    "Escolha uma das opções disponíveis para " + group.name +
+    ". Os preços e estoques são atualizados pela 5SIM.";
+
+  const sortedOptions = [...group.options].sort((a,b)=>{
+    if((b.count > 0) !== (a.count > 0)){
+      return b.count > 0 ? 1 : -1;
+    }
+
     return a.operator.localeCompare(b.operator);
   });
-  document.getElementById("operatorList").innerHTML=sortedOptions.map(option=>{
-    const hasPrice=option.salePrice!==null&&option.salePrice!==undefined&&option.salePrice!==""&&Number.isFinite(Number(option.salePrice));
-    const available=option.count>0&&hasPrice;
-    return `<div class="operator-option">
-      <div class="operator-option-top"><strong>${escapeHTML(option.operator)}</strong><span class="price">${hasPrice?formatBRL(option.salePrice):"Preço indisponível"}</span></div>
-      <p>Estoque: ${formatNumber(option.count)} número(s)</p>
-      <button ${available?"":"disabled"} onclick="selectService(${option.originalIndex})">${available?"SELECIONAR OPÇÃO":(option.count<=0?"SEM ESTOQUE":"INDISPONÍVEL")}</button>
-    </div>`;
-  }).join("");
+
+  document.getElementById("operatorList").innerHTML =
+    sortedOptions.map(option=>{
+      const hasPrice =
+        option.salePrice !== null &&
+        option.salePrice !== undefined &&
+        option.salePrice !== "" &&
+        Number.isFinite(Number(option.salePrice));
+
+      const available = option.count > 0 && hasPrice;
+
+      return `
+        <div class="operator-option">
+          <div class="operator-option-top">
+            <strong>${escapeHTML(option.operator)}</strong>
+            <span class="price">
+              ${hasPrice ? formatBRL(option.salePrice) : "Preço indisponível"}
+            </span>
+          </div>
+
+          <p>Estoque: ${formatNumber(option.count)} número(s)</p>
+
+          <button
+            ${available ? "" : "disabled"}
+            onclick="selectService(${option.originalIndex})">
+            ${available ? "SELECIONAR OPÇÃO" : (option.count <= 0 ? "SEM ESTOQUE" : "INDISPONÍVEL")}
+          </button>
+        </div>
+      `;
+    }).join("");
+
   document.getElementById("serviceModal").classList.add("open");
 }
-function closeServiceModal(){document.getElementById("serviceModal").classList.remove("open")}
-function closeModalOutside(event){if(event.target.id==="serviceModal")closeServiceModal()}
+
+function closeServiceModal(){
+  document.getElementById("serviceModal").classList.remove("open");
+}
+
+function closeModalOutside(event){
+  if(event.target.id === "serviceModal"){
+    closeServiceModal();
+  }
+}
+
+/* SELEÇÃO — SEM COMPRA AUTOMÁTICA */
 function selectService(index){
-  const item=offersData[index];if(!item)return;
-  if(!requireLogin())return;
-  if(item.count<=0){alert("Esta opção está sem estoque.");return}
+  const item = offersData[index];
+
+  if(!item) return;
+
+  if(!requireLogin()) return;
+
+  if(item.count <= 0){
+    alert("Esta opção está sem estoque.");
+    return;
+  }
+
   closeServiceModal();
-  alert("OPÇÃO SELECIONADA\n\nServiço: "+item.product+"\nOperadora: "+item.operator+"\nPreço: "+formatBRL(item.salePrice)+"\nEstoque: "+formatNumber(item.count)+"\n\nA compra automática e os pagamentos ainda não estão ativados.");
+
+  alert(
+    "OPÇÃO SELECIONADA\n\n" +
+    "Serviço: " + item.product + "\n" +
+    "Operadora: " + item.operator + "\n" +
+    "Preço: " + formatBRL(item.salePrice) + "\n" +
+    "Estoque: " + formatNumber(item.count) + "\n\n" +
+    "A compra automática e os pagamentos ainda não estão ativados."
+  );
 }
+
+/* ERROS */
 function showError(message){
-  const html=`<div class="empty">Não foi possível carregar as ofertas.<br><br>${escapeHTML(message)}<br><br>Tente novamente em alguns instantes.</div>`;
-  document.getElementById("featured").innerHTML=html;
-  document.getElementById("allServices").innerHTML=html;
+  const html = `
+    <div class="empty">
+      Não foi possível carregar as ofertas.<br><br>
+      ${escapeHTML(message)}<br><br>
+      Tente novamente em alguns instantes.
+    </div>
+  `;
+
+  document.getElementById("featured").innerHTML = html;
+  document.getElementById("allServices").innerHTML = html;
 }
+
+/* NAVEGAÇÃO */
 function showPage(id,btn){
-  const privatePages=["pedidos","carteira","historico"];
-  if(privatePages.includes(id)&&!requireLogin())return;
-  document.querySelectorAll(".page").forEach(page=>page.classList.remove("active"));
+  const privatePages = ["pedidos","carteira","historico"];
+
+  if(privatePages.includes(id) && !requireLogin()){
+    return;
+  }
+
+  document.querySelectorAll(".page").forEach(page=>{
+    page.classList.remove("active");
+  });
+
   document.getElementById(id).classList.add("active");
-  document.querySelectorAll(".nav-item").forEach(item=>item.classList.remove("active"));
-  if(btn)btn.classList.add("active");
+
+  document.querySelectorAll(".nav-item").forEach(item=>{
+    item.classList.remove("active");
+  });
+
+  if(btn){
+    btn.classList.add("active");
+  }else{
+    const nav = document.querySelector(
+      '.nav-item[onclick*="showPage(\\'' + id + '\\'"]'
+    );
+
+    if(nav) nav.classList.add("active");
+  }
+
   document.getElementById("sidebar").classList.remove("open");
+
   window.scrollTo({top:0,behavior:"smooth"});
-  if(id==="pedidos"&&currentUser)loadOrders(currentUser);
+
+  if(id === "pedidos" && currentUser){
+    loadOrders(currentUser);
+  }
 }
-function toggleMenu(){document.getElementById("sidebar").classList.toggle("open")}
+
+function toggleMenu(){
+  document.getElementById("sidebar").classList.toggle("open");
+}
 
 /* INICIALIZAÇÃO */
 loadSession();
 checkStatus();
 loadCountries();
+
 </script>
 </body>
-</html>
+  </html>
