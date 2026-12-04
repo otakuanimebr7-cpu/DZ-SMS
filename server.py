@@ -57,8 +57,8 @@ else:
 
 app = FastAPI(
     title="DZ SMS API",
-    description="Plataforma DZ SMS - 5SIM e Supabase",
-    version="6.0.0"
+    description="Plataforma DZ SMS - 5SIM, Supabase e Carteira",
+    version="7.0.0"
 )
 
 app.add_middleware(
@@ -305,7 +305,7 @@ def inicio():
         "plataforma": APP_NAME,
         "fornecedor": "5SIM",
         "status": "online",
-        "versao": "6.0.0"
+        "versao": "7.0.0"
     }
 
 
@@ -315,9 +315,11 @@ def status():
         "plataforma": APP_NAME,
         "fornecedor": "5SIM",
         "status": "online",
+        "versao": "7.0.0",
         "integracao_configurada": bool(API_KEY),
         "banco_configurado": supabase is not None,
-        "autenticacao": "supabase"
+        "autenticacao": "supabase",
+        "carteira": "integrada"
     }
 
 
@@ -338,10 +340,20 @@ def banco_status():
             "id"
         ).limit(1).execute()
 
+        banco.table("carteiras").select(
+            "user_id"
+        ).limit(1).execute()
+
+        banco.table("carteira_transacoes").select(
+            "id"
+        ).limit(1).execute()
+
         return {
             "plataforma": APP_NAME,
             "banco": "conectado",
-            "tabelas": "acessíveis"
+            "tabelas": "acessíveis",
+            "carteira": "acessível",
+            "transacoes": "acessíveis"
         }
 
     except Exception:
@@ -351,7 +363,7 @@ def banco_status():
 
         raise HTTPException(
             status_code=503,
-            detail="Não foi possível consultar as tabelas."
+            detail="Não foi possível consultar todas as tabelas."
         )
 
 
@@ -436,6 +448,143 @@ def cliente_pedidos(
         raise HTTPException(
             status_code=500,
             detail="Não foi possível consultar seus pedidos."
+        )
+
+
+# =====================================
+# CARTEIRA - CRIAR OU CONSULTAR
+# =====================================
+
+def obter_ou_criar_carteira(banco, usuario_id):
+    try:
+        resultado = (
+            banco.table("carteiras")
+            .select("user_id,saldo_centavos,criado_em,atualizado_em")
+            .eq("user_id", usuario_id)
+            .limit(1)
+            .execute()
+        )
+
+        if resultado.data:
+            return resultado.data[0]
+
+        # Carteira nova começa com saldo zero.
+        banco.table("carteiras").upsert(
+            {
+                "user_id": usuario_id,
+                "saldo_centavos": 0
+            },
+            on_conflict="user_id",
+            ignore_duplicates=True
+        ).execute()
+
+        resultado = (
+            banco.table("carteiras")
+            .select("user_id,saldo_centavos,criado_em,atualizado_em")
+            .eq("user_id", usuario_id)
+            .limit(1)
+            .execute()
+        )
+
+        if not resultado.data:
+            raise Exception("Carteira não encontrada após criação.")
+
+        return resultado.data[0]
+
+    except Exception:
+        logger.exception(
+            "Erro ao criar ou consultar carteira."
+        )
+
+        raise HTTPException(
+            status_code=500,
+            detail="Não foi possível carregar sua carteira."
+        )
+
+
+# =====================================
+# CONSULTAR SALDO DO CLIENTE
+# =====================================
+
+@app.get("/api/cliente/carteira")
+def cliente_carteira(
+    usuario=Depends(obter_usuario)
+):
+    banco = obter_banco()
+
+    carteira = obter_ou_criar_carteira(
+        banco,
+        usuario.id
+    )
+
+    saldo_centavos = int(
+        carteira.get("saldo_centavos", 0)
+    )
+
+    saldo_brl = (
+        Decimal(saldo_centavos) / Decimal("100")
+    ).quantize(Decimal("0.01"))
+
+    return {
+        "usuario_id": usuario.id,
+        "saldo_centavos": saldo_centavos,
+        "saldo_brl": float(saldo_brl),
+        "moeda": "BRL",
+        "status": "ativa"
+    }
+
+
+# =====================================
+# HISTÓRICO DE TRANSAÇÕES
+# =====================================
+
+@app.get("/api/cliente/transacoes")
+def cliente_transacoes(
+    usuario=Depends(obter_usuario)
+):
+    banco = obter_banco()
+
+    try:
+        resultado = (
+            banco.table("carteira_transacoes")
+            .select(
+                "id,tipo,valor_centavos,status,"
+                "referencia,descricao,criado_em"
+            )
+            .eq("user_id", usuario.id)
+            .order("criado_em", desc=True)
+            .limit(100)
+            .execute()
+        )
+
+        transacoes = resultado.data or []
+
+        for transacao in transacoes:
+            centavos = int(
+                transacao.get("valor_centavos", 0)
+            )
+
+            transacao["valor_brl"] = float(
+                (
+                    Decimal(centavos) / Decimal("100")
+                ).quantize(Decimal("0.01"))
+            )
+
+        return {
+            "usuario_id": usuario.id,
+            "total": len(transacoes),
+            "moeda": "BRL",
+            "transacoes": transacoes
+        }
+
+    except Exception:
+        logger.exception(
+            "Erro ao consultar transações."
+        )
+
+        raise HTTPException(
+            status_code=500,
+            detail="Não foi possível consultar seu histórico financeiro."
         )
 
 
