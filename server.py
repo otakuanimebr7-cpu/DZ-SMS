@@ -1,4 +1,3 @@
-
 import os
 import logging
 import requests
@@ -6,20 +5,31 @@ import requests
 from decimal import Decimal, InvalidOperation, ROUND_HALF_UP
 from urllib.parse import quote
 
-from fastapi import FastAPI, HTTPException
+from fastapi import (
+    FastAPI,
+    HTTPException,
+    Depends
+)
 from fastapi.middleware.cors import CORSMiddleware
+from fastapi.security import (
+    HTTPBearer,
+    HTTPAuthorizationCredentials
+)
 from supabase import create_client, Client
+
+
+# =====================================
+# CONFIGURAÇÕES
+# =====================================
 
 APP_NAME = "DZ SMS"
 API_BASE = "https://5sim.net/v1"
 API_KEY = os.getenv("SIM5_API_KEY")
 
-# Configurações comerciais
 USD_BRL_RATE = os.getenv("USD_BRL_RATE")
 WHATSAPP_PRICE_BRL = Decimal("6.00")
 PROFIT_MARGIN_BRL = Decimal("2.00")
 
-# Supabase
 SUPABASE_URL = os.getenv("SUPABASE_URL")
 SUPABASE_SECRET_KEY = os.getenv("SUPABASE_SECRET_KEY")
 
@@ -34,16 +44,21 @@ if SUPABASE_URL and SUPABASE_SECRET_KEY:
             SUPABASE_URL,
             SUPABASE_SECRET_KEY
         )
-        logger.info("Cliente Supabase inicializado.")
+        logger.info("Supabase inicializado.")
     except Exception:
         logger.exception("Falha ao inicializar Supabase.")
 else:
-    logger.warning("Supabase ainda não configurado.")
+    logger.warning("Supabase não configurado.")
+
+
+# =====================================
+# APLICAÇÃO
+# =====================================
 
 app = FastAPI(
     title="DZ SMS API",
-    description="Plataforma de revenda DZ SMS - integração 5SIM e Supabase",
-    version="5.0.0"
+    description="Plataforma DZ SMS - 5SIM e Supabase",
+    version="6.0.0"
 )
 
 app.add_middleware(
@@ -54,13 +69,80 @@ app.add_middleware(
     allow_headers=["*"]
 )
 
+bearer_scheme = HTTPBearer(auto_error=False)
+
+
+# =====================================
+# BANCO DE DADOS
+# =====================================
+
+def obter_banco():
+    if supabase is None:
+        raise HTTPException(
+            status_code=503,
+            detail="Banco de dados não configurado."
+        )
+
+    return supabase
+
+
+# =====================================
+# AUTENTICAÇÃO DOS CLIENTES
+# =====================================
+
+def obter_usuario(
+    credentials: HTTPAuthorizationCredentials = Depends(
+        bearer_scheme
+    )
+):
+    banco = obter_banco()
+
+    if credentials is None:
+        raise HTTPException(
+            status_code=401,
+            detail="Faça login para acessar esta área."
+        )
+
+    token = credentials.credentials
+
+    try:
+        resposta = banco.auth.get_user(token)
+        usuario = resposta.user
+
+        if not usuario or not usuario.id:
+            raise HTTPException(
+                status_code=401,
+                detail="Sessão inválida ou expirada."
+            )
+
+        return usuario
+
+    except HTTPException:
+        raise
+
+    except Exception:
+        logger.warning(
+            "Falha na autenticação de um cliente."
+        )
+
+        raise HTTPException(
+            status_code=401,
+            detail="Sessão inválida ou expirada."
+        )
+
 
 # =====================================
 # CONEXÃO COM 5SIM
 # =====================================
 
-def sim5_get(endpoint, params=None, autenticado=False):
-    headers = {"Accept": "application/json"}
+def sim5_get(
+    endpoint,
+    params=None,
+    autenticado=False
+):
+    headers = {
+        "Accept": "application/json"
+    }
 
     if autenticado:
         if not API_KEY:
@@ -97,7 +179,9 @@ def sim5_get(endpoint, params=None, autenticado=False):
         )
 
     except requests.RequestException:
-        logger.exception("Erro de conexão com a 5SIM.")
+        logger.exception(
+            "Erro de conexão com a 5SIM."
+        )
 
         raise HTTPException(
             status_code=502,
@@ -112,21 +196,7 @@ def sim5_get(endpoint, params=None, autenticado=False):
 
 
 # =====================================
-# CONEXÃO COM SUPABASE
-# =====================================
-
-def obter_banco():
-    if supabase is None:
-        raise HTTPException(
-            status_code=503,
-            detail="Banco de dados não configurado."
-        )
-
-    return supabase
-
-
-# =====================================
-# CONFIGURAÇÃO DE PREÇOS
+# PREÇOS
 # =====================================
 
 def obter_cotacao():
@@ -161,7 +231,8 @@ def calcular_preco(custo, caminho, cotacao):
             return None
 
         nome_caminho = " ".join(
-            str(item).lower() for item in caminho
+            str(item).lower()
+            for item in caminho
         )
 
         if "whatsapp" in nome_caminho:
@@ -179,7 +250,11 @@ def calcular_preco(custo, caminho, cotacao):
             )
         )
 
-    except (InvalidOperation, ValueError, TypeError):
+    except (
+        InvalidOperation,
+        ValueError,
+        TypeError
+    ):
         return None
 
 
@@ -209,7 +284,11 @@ def adicionar_precos(dados, cotacao, caminho=()):
 
     if isinstance(dados, list):
         return [
-            adicionar_precos(item, cotacao, caminho)
+            adicionar_precos(
+                item,
+                cotacao,
+                caminho
+            )
             for item in dados
         ]
 
@@ -226,7 +305,7 @@ def inicio():
         "plataforma": APP_NAME,
         "fornecedor": "5SIM",
         "status": "online",
-        "versao": "5.0.0"
+        "versao": "6.0.0"
     }
 
 
@@ -237,12 +316,13 @@ def status():
         "fornecedor": "5SIM",
         "status": "online",
         "integracao_configurada": bool(API_KEY),
-        "banco_configurado": supabase is not None
+        "banco_configurado": supabase is not None,
+        "autenticacao": "supabase"
     }
 
 
 # =====================================
-# TESTE DO BANCO DE DADOS
+# TESTE DO BANCO
 # =====================================
 
 @app.get("/api/banco/status")
@@ -254,6 +334,10 @@ def banco_status():
             "id"
         ).limit(1).execute()
 
+        banco.table("pedidos").select(
+            "id"
+        ).limit(1).execute()
+
         return {
             "plataforma": APP_NAME,
             "banco": "conectado",
@@ -261,11 +345,97 @@ def banco_status():
         }
 
     except Exception:
-        logger.exception("Falha ao consultar banco de dados.")
+        logger.exception(
+            "Falha ao consultar tabelas."
+        )
 
         raise HTTPException(
             status_code=503,
-            detail="Não foi possível consultar as tabelas do banco."
+            detail="Não foi possível consultar as tabelas."
+        )
+
+
+# =====================================
+# PERFIL DO CLIENTE
+# =====================================
+
+@app.get("/api/cliente/perfil")
+def cliente_perfil(
+    usuario=Depends(obter_usuario)
+):
+    banco = obter_banco()
+
+    try:
+        resultado = (
+            banco.table("perfis")
+            .select("id,nome,criado_em")
+            .eq("id", usuario.id)
+            .limit(1)
+            .execute()
+        )
+
+        perfil = (
+            resultado.data[0]
+            if resultado.data
+            else None
+        )
+
+        return {
+            "usuario_id": usuario.id,
+            "email": usuario.email,
+            "perfil": perfil
+        }
+
+    except Exception:
+        logger.exception(
+            "Erro ao consultar perfil."
+        )
+
+        raise HTTPException(
+            status_code=500,
+            detail="Não foi possível consultar seu perfil."
+        )
+
+
+# =====================================
+# PEDIDOS DO CLIENTE
+# =====================================
+
+@app.get("/api/cliente/pedidos")
+def cliente_pedidos(
+    usuario=Depends(obter_usuario)
+):
+    banco = obter_banco()
+
+    try:
+        resultado = (
+            banco.table("pedidos")
+            .select(
+                "id,pais,produto,operador,numero,"
+                "status,preco_brl,criado_em,atualizado_em"
+            )
+            .eq("usuario_id", usuario.id)
+            .order("criado_em", desc=True)
+            .limit(100)
+            .execute()
+        )
+
+        pedidos = resultado.data or []
+
+        return {
+            "usuario_id": usuario.id,
+            "total": len(pedidos),
+            "pedidos": pedidos
+        }
+
+    except Exception:
+        logger.exception(
+            "Erro ao consultar pedidos."
+        )
+
+        raise HTTPException(
+            status_code=500,
+            detail="Não foi possível consultar seus pedidos."
         )
 
 
@@ -282,12 +452,14 @@ def configuracao_precos():
         "moeda_fornecedor": "USD",
         "cotacao_usd_brl": float(cotacao),
         "whatsapp_brl": float(WHATSAPP_PRICE_BRL),
-        "margem_outros_servicos_brl": float(PROFIT_MARGIN_BRL)
+        "margem_outros_servicos_brl": float(
+            PROFIT_MARGIN_BRL
+        )
     }
 
 
 # =====================================
-# LISTA DE PAÍSES
+# PAÍSES
 # =====================================
 
 @app.get("/api/paises")
@@ -296,7 +468,7 @@ def paises():
 
 
 # =====================================
-# CATÁLOGO AUTOMÁTICO
+# CATÁLOGO
 # =====================================
 
 @app.get("/api/catalogo")
@@ -351,7 +523,7 @@ def ofertas(
 
 
 # =====================================
-# OFERTAS COM PREÇOS DE VENDA
+# OFERTAS COM PREÇOS DZ SMS
 # =====================================
 
 @app.get("/api/ofertas-venda")
@@ -374,7 +546,10 @@ def ofertas_venda(
         params=params
     )
 
-    return adicionar_precos(dados, cotacao)
+    return adicionar_precos(
+        dados,
+        cotacao
+    )
 
 
 # =====================================
@@ -382,7 +557,10 @@ def ofertas_venda(
 # =====================================
 
 @app.get("/api/produtos/{pais}/{operador}")
-def produtos(pais: str, operador: str):
+def produtos(
+    pais: str,
+    operador: str
+):
     pais_url = quote(pais, safe="")
     operador_url = quote(operador, safe="")
 
@@ -392,7 +570,7 @@ def produtos(pais: str, operador: str):
 
 
 # =====================================
-# PERFIL DA CONTA 5SIM
+# CONTA DO FORNECEDOR 5SIM
 # =====================================
 
 @app.get("/api/conta/status")
@@ -414,7 +592,9 @@ def conta_status():
 # =====================================
 
 @app.get("/api/ativacoes/{activation_id}")
-def consultar_ativacao(activation_id: str):
+def consultar_ativacao(
+    activation_id: str
+):
     if not activation_id.isdigit():
         raise HTTPException(
             status_code=400,
